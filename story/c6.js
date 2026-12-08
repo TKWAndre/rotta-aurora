@@ -869,8 +869,17 @@ G.chapter({
       "Il ponte di comando del Leviatano è una sala di vetro e ferro sospesa sopra la tempesta. Dalle vetrate si vedono i fulmini cadere sul parapetto come pioggia d'argento.",
       "Al centro, davanti al quadro dei motori, un uomo alto in cappotto blu. Spalle larghe, capelli grigi raccolti, una cicatrice che gli taglia il sopracciglio. Sta versando del tè.",
       "@malachar Signorina Valloire. Puntuale, per essere una pirata. Gradisce una tazza? È un Darjeeling di Corvaia. L'ultimo raccolto, prima del buio.",
-      "@mira Ammiraglio. Grazie, ma non bevo con chi mette le persone in gabbia.",
-      "@malachar:serious Una posizione morale. La rispetto. Io ne avevo molte, alla sua età. Poi ho dovuto scegliere quali tenere accese.",
+      {choice:[
+        {t:"«Grazie, ma non bevo con chi mette le persone in gabbia.»", aff:{otto:1}, then:[
+          "@mira Ammiraglio. Grazie, ma non bevo con chi mette le persone in gabbia.",
+          "@malachar:serious Una posizione morale. La rispetto. Io ne avevo molte, alla sua età. Poi ho dovuto scegliere quali tenere accese.",
+        ]},
+        {t:"Accettare la tazza: «Un sorso. Poi parliamo delle sue gabbie.»", aff:{kai:1}, then:[
+          "@mira Un sorso, Ammiraglio. Poi parliamo delle sue gabbie.",
+          "Il tè è caldo e profuma di fiori che non crescono più da nessuna parte. Ne bevi metà. L'altra metà resta nella tazza, a raffreddarsi tra voi.",
+          "@malachar:serious Pragmatica. Mi piace. Io ero così, alla sua età. Poi ho dovuto scegliere quali luci tenere accese.",
+        ]},
+      ]},
       "@malachar Ottavia. Che piacere. Il ponte delle batterie è silenzioso, stanotte. Immagino di doverlo a lei.",
       {if:"f.c6_cannoni_sabotati", then:[
         "@otto:angry Settantadue cannoni, Ammiraglio. Tutti morti. Li ho fatti io, li ho disfatti io.",

@@ -730,7 +730,14 @@ G.chapter({
       "@vedova[La Madre] Ciao, Lieve. Ti sei svegliata.",
       "@nuvola:serious Io non sono Lieve. Sono Nuvola. Me l'ha dato Mira, il nome.",
       "@vedova[La Madre] Sì. Lo so. Lo so, piccola. Ma per qualche notte, mentre dormivi, sei stata lei. È stato bello. È stato così bello.",
-      "@mira:serious Ilse.",
+      {choice:[
+        {t:"«Ilse. Sono venuta a parlare, non a combattere.»", aff:{otto:1, nuvola:1}, then:[
+          "@mira Ilse. Sono venuta a parlare, non a combattere.",
+        ]},
+        {t:"«Ilse. Ridammi Nuvola.»", aff:{kai:1}, then:[
+          "@mira:serious Ilse. Ridammi Nuvola. Adesso.",
+        ]},
+      ]},
       "La donna si irrigidisce. Il vetro sulle sue maniche smette di tintinnare.",
       "@vedova[La Madre] Nessuno dice quel nome da sei anni.",
       "@mira Ho letto il tuo diario. Ho visto la tomba. La bambola. Le lucciole. So cosa ti è successo.",
