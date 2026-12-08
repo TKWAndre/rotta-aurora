@@ -321,7 +321,7 @@ const WORLD = (() => {
     WM = { W, H, sea, from: ISLES.findIndex(i => i.id === fromId), to: ISLES.findIndex(i => i.id === toId), t0: null };
     if (WM.from < 0) WM.from = WM.to;
   }
-  function islePos(i, W, H) { const s = ISLES[i]; if (W > H) return [70 + (1 - s.y) / .82 * (W - 160), 90 + (s.x - .18) / .56 * (H - 190)]; return [s.x * W, 90 + s.y * (H - 170)]; }
+  function islePos(i, W, H) { const s = ISLES[i]; if (W > H) { if (WM && WM.sal == null) { const cs = getComputedStyle(document.documentElement); WM.sal = parseFloat(cs.getPropertyValue('--sal')) || 0; WM.sar = parseFloat(cs.getPropertyValue('--sar')) || 0; } const sl = WM?.sal || 0, sr = WM?.sar || 0; return [Math.min(W - 60 - sr, Math.max(60 + sl, 70 + sl + (1 - s.y) / .82 * (W - 220 - sl - sr))), 90 + (s.x - .18) / .56 * (H - 190)]; } return [s.x * W, 90 + s.y * (H - 170)]; }
   function drawWorldMap(ctx, t, W, H) {
     if (!WM) return 0; if (WM.t0 == null) WM.t0 = t; const k = Math.min(1, (t - WM.t0) / 3);
     const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#2a1a3a'); g.addColorStop(.3, '#0e1236'); g.addColorStop(1, '#060818'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
@@ -359,7 +359,8 @@ const WORLD = (() => {
       ctx.font = `${cur ? '600 ' : ''}13px ${SERIF}`; ctx.lineWidth = 3; const tx = reached ? s.n : '???';
       ctx.strokeText(tx, x, y + 44); ctx.fillStyle = reached ? (cur ? '#ffe3a3' : '#e2dbef') : '#8a84a0'; ctx.fillText(tx, x, y + 44);
     });
-    const top = (W > H ? 30 : 46) + (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat')) || 0);
+    if (WM.sat == null) WM.sat = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat')) || 0;
+    const top = (W > H ? 30 : 46) + WM.sat;
     ctx.font = `600 20px ${SERIF}`; ctx.lineWidth = 4; ctx.strokeText("Rotta d'Aurora", W / 2, top); ctx.fillStyle = '#ffe3a3'; ctx.fillText("Rotta d'Aurora", W / 2, top);
     ctx.font = `italic 12.5px ${SERIF}`; ctx.lineWidth = 3; const sub = W > H ? 'Ovest  →  Est' : 'Ovest (in basso)  →  Est (in alto)'; ctx.strokeText(sub, W / 2, top + 18); ctx.fillStyle = '#c9c2d8'; ctx.fillText(sub, W / 2, top + 18);
     ctx.restore();

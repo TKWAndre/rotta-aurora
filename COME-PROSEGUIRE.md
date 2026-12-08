@@ -48,16 +48,18 @@ Si decidono nel capitolo 9 (`c9_finale` → `c9_furto` / `c9_patto` / `c9_tentaz
 
 | Finale | Come si ottiene |
 | --- | --- |
-| L'Alba di Tutti | Bram vivo, Vedova e Malachar risparmiati, nessun patto con Malachar, Sable leale o redenta, affinità Kai, Otto e Nuvola ≥ 6, oscurità ≤ 2 |
-| Il Rōnin e la Cartografa | affinità Kai ≥ 8 |
+| L'Alba di Tutti | Bram vivo, Vedova e Malachar risparmiati, nessun patto con Malachar, Sable leale o redenta, affinità Kai ≥ 28, Otto ≥ 22, Nuvola ≥ 16, oscurità ≤ 3 |
+| Il Rōnin e la Cartografa | affinità Kai ≥ 38 |
 | Il Prezzo della Luce | lasciar andare Nuvola (sempre disponibile) |
 | Corona di Ferro | patto con Malachar e scegliere di onorarlo |
 | La Regina della Notte | oscurità ≥ 6 e prendere l'Aurora per sé |
 | Il Furto dell'Alba | Sable ha tradito e non è stata redenta |
 | La Notte Eterna | rifiutare il sacrificio di Nuvola, oppure perdere contro il Re Vuoto e ritirarsi |
 
-Nella simulazione casuale «La Regina della Notte» esce molto più spesso degli altri e «Il Prezzo della Luce»
-più di rado. Con giocatori veri sarà diverso, ma vale la pena controllare quanto è facile accumulare oscurità.
+Le soglie sono state alzate l'8 dicembre perché l'affinità si accumula molto (un giocatore gentile chiude con
+Kai intorno a 45). Diverse scelte «pratiche» nei capitoli 1, 3, 5, 6, 8 e 9 non aggiungono più oscurità.
+In simulazione un giocatore gentile arriva all'Alba di Tutti circa 4 volte su 10; uno casuale mai.
+Con oscurità ≥ 8 le cure di Mira sono più deboli e i suoi colpi più forti.
 
 ## 5. Prima di pubblicare
 
@@ -72,4 +74,9 @@ più di rado. Con giocatori veri sarà diverso, ma vale la pena controllare quan
 - Selezione del capitolo dal menu dopo aver finito il gioco (oggi c'è Nuova Partita+, che riparte dal capitolo 1).
 - Bilanciare l'oscurità (vedi sezione 4) e la difficoltà delle battaglie capitolo per capitolo.
 - Altre illustrazioni con gli script in `tools/blender/` per le inquadrature che oggi usano solo lo sfondo disegnato.
+- Narrazione in seconda persona nei capitoli 2–7 (circa 85 righe sono ancora in terza persona).
+- Indizi nel menu per i finali bloccati (oggi non si capisce cosa manca).
+- Prezzi dei negozi che crescono con il capitolo: verso la fine i Lumen avanzano.
+- Più scelte nelle scene lunghe senza decisioni.
+- Cinematiche: pixelare una volta sola le illustrazioni invece che a ogni fotogramma, per panoramiche più fluide.
 - Far girare `check.js`, `validate.js` e `simulate.js` in automatico su GitHub a ogni push.

@@ -198,6 +198,8 @@ const G = (() => {
   async function loadState(d) {
     runId++; B = null; cv.onclick = null; $('bt').innerHTML = '';
     S = Object.assign(fresh(), clone(d)); if (!CH[S.ch]) { S.ch = 'c1'; S.scene = null; } if (S.scene && !SCENES[S.scene]) S.scene = null; // salvataggi vecchi o incompleti
+    if (!S.scene && CH[S.ch].start && !Object.keys(S.done || {}).some(k => k.startsWith(S.ch + ':'))) S.scene = CH[S.ch].start; // autosalvataggio fatto durante l'intro
+    if (S.scene && CH[S.ch].music) AUDIO.play(CH[S.ch].music);
     closeOverlay(); if (S.bg) setBg(S.bg);
     if (S.scene) runScene(S.scene, S.node); else openMap();
   }
@@ -257,11 +259,12 @@ const G = (() => {
     const vis = opts.map((o, i) => ({ o, i })).filter(x => cond(x.o.if));
     const box = $('ch'); box.innerHTML = '';
     if (!vis.length) return -1;
+    const myRun = runId;
     return new Promise(res => {
       vis.forEach(({ o, i }, k) => {
         const b = el('button', '', o.t + (o.if ? `<span class="req">✦ scelta sbloccata</span>` : ''));
         b.style.animationDelay = (k * .07) + 's';
-        b.onclick = () => { if (box.dataset.busy) return; box.dataset.busy = 1; AUDIO.sfx('choice'); b.classList.add('picked'); [...box.children].forEach(x => x !== b && x.classList.add('gone')); LOG.push({ n: '➤', t: o.t }); setTimeout(() => { box.innerHTML = ''; delete box.dataset.busy; res(i); }, RM ? 60 : 200); };
+        b.onclick = () => { if (box.dataset.busy) return; box.dataset.busy = 1; AUDIO.sfx('choice'); b.classList.add('picked'); [...box.children].forEach(x => x !== b && x.classList.add('gone')); LOG.push({ n: '➤', t: o.t }); setTimeout(() => { delete box.dataset.busy; if (runId !== myRun) return; box.innerHTML = ''; res(i); }, RM ? 60 : 200); };
         box.appendChild(b);
       });
     });
@@ -369,12 +372,13 @@ const G = (() => {
       CS = { shots, i: -1, t0: 0, res, prevMode, bgCache: {} };
       const next = () => {
         // dissolvenza incrociata: fotografa l'inquadratura che finisce e la sfuma sopra la nuova
-        if (CS.i >= 0) { const c = CS.prev || (CS.prev = document.createElement('canvas')); c.width = cv.width; c.height = cv.height; c.getContext('2d').drawImage(cv, 0, 0); CS.prevT = R.t; }
+        const nx = CS.shots[CS.i + 1];
+        if (CS.i >= 0 && nx && nx.cut !== 'black' && !RM) { const c = CS.prev || (CS.prev = document.createElement('canvas')); if (c.width !== cv.width || c.height !== cv.height) { c.width = cv.width; c.height = cv.height; } const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); g.drawImage(cv, 0, 0); CS.prevT = R.t; } else CS.prevT = -9;
         CS.i++; if (CS.i >= CS.shots.length) return end(); const s = CS.shots[CS.i]; CS.t0 = R.t; CS.dur = (s.dur || (3200 + (s.text || '').length * 48)) / 1000;
         if (s.music !== undefined) AUDIO.play(s.music); if (s.sfx) AUDIO.sfx(s.sfx); if (s.fx === 'flash') { R.flash = .8; R.flashCol = '#ffe9b8'; } if (s.fx === 'shake') R.shake = 1; if (s.fx === 'redflash') { R.flash = .9; R.flashCol = '#ff2a2a'; }
         if (!s.img && s.bg && !CS.bgCache[s.bg]) CS.bgCache[s.bg] = ART.prepare(s.bg, W, H, DPR);
         const tx = $('cineTx'), my = CS.i; tx.classList.remove('on'); clearTimeout(CS.txIn); clearTimeout(CS.txOut);
-        CS.txIn = setTimeout(() => { if (!CS || CS.i !== my) return; tx.innerHTML = s.title ? `<b>${s.title}</b>${s.text ? '<br>' + s.text : ''}` : (s.text || ''); tx.classList.toggle('big', !!s.title); if (s.text || s.title) tx.classList.add('on'); }, 450);
+        CS.txIn = setTimeout(() => { if (!CS || CS.i !== my) return; tx.innerHTML = s.title ? `<b>${s.title}</b>${s.text ? '<br>' + s.text : ''}` : (s.text || ''); tx.classList.toggle('big', !!s.title); tx.classList.toggle('solo', !!s.title && !s.img && (!s.bg || s.bg === 'black')); if (s.text || s.title) tx.classList.add('on'); }, 450);
         CS.txOut = setTimeout(() => { if (CS && CS.i === my) tx.classList.remove('on'); }, Math.max(1200, CS.dur * 1000 - 600));
         clearTimeout(CS.tm); CS.tm = setTimeout(() => CS && next(), CS.dur * 1000);
       };
@@ -519,6 +523,7 @@ const G = (() => {
   function battle(bid, canLose) {
     return new Promise(resolve => {
       const bd = BATTLES[bid]; if (!bd) { console.error('battaglia mancante', bid); return resolve('win'); }
+      R.parts.length = 0;
       const pre = { hp: clone(S.hp), mp: clone(S.mp), items: clone(S.items) };
       if (bd.bg) setBg(bd.bg);
       const isBoss = bd.enemies.some(e => ENEMIES[e]?.role === 'boss');
@@ -533,7 +538,7 @@ const G = (() => {
       setTimeout(battleLoop, 700);
     });
   }
-  function layoutEnemies() { const es = B.enemies, n = es.length, land = W > H; es.forEach((e, i) => { if (land) { const sz = e.boss ? H * .42 : Math.min(W * .5 / (n + .3), H * .3); e.size = sz; e.x = W * .46 + W * .5 * (i + .5) / n; e.y = H * (e.boss ? .3 : .28) + (n > 2 && i % 2 ? 22 : 0); } else { const sz = e.boss ? Math.min(W * .55, 230) : Math.min(W / (n + .6), 120); e.size = sz; e.x = W * (i + 1) / (n + 1); e.y = H * (e.boss ? .29 : .32) + (n > 2 && i % 2 ? 36 : 0); } }); }
+  function layoutEnemies() { const es = B.enemies, n = es.length, land = W > H; es.forEach((e, i) => { if (land) { const sz = e.boss ? H * .42 : Math.min(W * .5 / (n + .3), H * .3); e.size = sz; e.x = W * .46 + W * .5 * (i + .5) / n; e.y = H * (e.boss ? .38 : .28) + (n > 2 && i % 2 ? 22 : 0); } else { const sz = e.boss ? Math.min(W * .55, 230) : Math.min(W / (n + .6), 120); e.size = sz; e.x = W * (i + 1) / (n + 1); e.y = H * (e.boss ? .29 : .32) + (n > 2 && i % 2 ? 36 : 0); } }); }
   // pixel arena + pixel sprites
   let ARENA = null;
   function arena() {
@@ -549,7 +554,8 @@ const G = (() => {
     const vg = g.createRadialGradient(bw / 2, bh * .6, bh * .2, bw / 2, bh * .6, bw * .75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, `rgba(${th.amb.join(',')},${.35 + th.dark * .6})`); g.fillStyle = vg; g.fillRect(0, 0, bw, bh);
     return ARENA = { bg, W, H, c, px, th };
   }
-  function barTop(e) { const px = Math.max(2, Math.round(Math.min(W, H) / 130)), sc = px * (e.boss ? 2 : 1); return Math.max(44, e.y + e.size * .5 - 32 * sc - 30); }
+  let SATv = null; const SAT = () => SATv ?? (SATv = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat')) || 0);
+  function barTop(e) { const px = Math.max(2, Math.round(Math.min(W, H) / 130)), sc = Math.round(px * (e.boss ? (W > H ? 1.6 : 2) : 1)); return Math.max(36 + SAT(), e.y + e.size * .5 - 32 * sc - 30); }
   function blit(img, x, y, sc, flip, alpha = 1) { ctx.save(); ctx.globalAlpha = alpha; ctx.imageSmoothingEnabled = false; ctx.translate(Math.round(x), Math.round(y)); if (flip) ctx.scale(-1, 1); ctx.drawImage(img, -img.width / 2 * sc, -img.height * sc, img.width * sc, img.height * sc); ctx.restore(); }
   function drawBattle(dt) {
     if (!B) return;
@@ -557,19 +563,19 @@ const G = (() => {
     const fr = Math.floor(R.t * 6) % 4;
     B.enemies.forEach(e => {
       if (e.dead >= 1) return; if (e.hp <= 0) e.dead = Math.min(1, (e.dead || 0) + dt * 2.2); e.hurt = Math.max(0, e.hurt - dt * 3);
-      const sc = Math.round(px * (e.boss ? 2 : 1) * (e.size > 150 && !e.boss ? 1.5 : 1)), img = PIX.enemySprite(e.look, e.color || '#ff6a6a', fr), base = e.y + e.size * .5;
+      const sc = Math.round(px * (e.boss ? (W > H ? 1.6 : 2) : 1) * (e.size > 150 && !e.boss ? 1.5 : 1)), img = PIX.enemySprite(e.look, e.color || '#ff6a6a', fr), base = e.y + e.size * .5;
       // rinculo smorzato dopo il colpo e affondo verso il gruppo nel turno nemico
-      const h = e.hitT != null ? R.t - e.hitT : 9, kb = h < .5 ? 6 * Math.exp(-14 * h) * Math.sin(h * 60) : 0;
-      const lo = e.lungeT0 != null ? -lungeOff(R.t - e.lungeT0, 24) : 0;
-      const ex = Math.round(e.x + kb + (W > H ? lo : 0)), ey = base + (W > H ? 0 : -lo);
-      ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(e.x - 7 * sc, base - sc, 14 * sc, 2 * sc);
+      const h = e.hitT != null ? R.t - e.hitT : 9, kb = RM || h > .6 ? 0 : 7 * Math.exp(-12 * h) * Math.sin(Math.min(h * 30, Math.PI)); // rinculo: spinta all'indietro e assestamento
+      const lo = e.lungeT0 != null && !RM ? -lungeOff(R.t - e.lungeT0, 24) : 0, land = W > H;
+      const ex = Math.round(e.x + (land ? kb + lo : 0)), ey = Math.round(base + (land ? 0 : -kb - lo));
+      ctx.fillStyle = `rgba(0,0,0,${.35 * (1 - (e.dead || 0))})`; const shw = 14 * sc * (land ? 1 : Math.max(.5, 1 - Math.abs(lo) / 48)); ctx.fillRect(ex - shw / 2, base - sc, shw, 2 * sc);
       if (e.dead > 0) { // morte: lampo bianco, poi schiacciamento e dissolvenza
         const k = Math.max(0, (e.dead - .25) / .75), sy = 1 - .8 * EZ.inQ(k), sx = 1 + .3 * EZ.inQ(k);
         ctx.save(); ctx.globalAlpha = 1 - k; ctx.imageSmoothingEnabled = false; ctx.translate(ex, ey); ctx.scale(-sx, sy); ctx.drawImage(img, -img.width / 2 * sc, -img.height * sc, img.width * sc, img.height * sc); ctx.restore();
         if (e.dead < .25) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; blit(img, ex, ey, sc, true, 1); ctx.restore(); }
       } else blit(img, ex, ey, sc, true, 1);
       if (e.hurt > .6 && !e.dead) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; blit(img, ex, ey, sc, true, Math.min(1, (e.hurt - .6) * 2.5)); ctx.restore(); }
-      if (e.charging && !RM) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; blit(img, ex, ey, sc, true, .35 + .25 * Math.sin(R.t * 25)); ctx.restore(); }
+      if (e.charging && !RM && !e.dead) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; blit(img, ex, ey, sc, true, .35 + .25 * Math.sin(R.t * 25)); ctx.restore(); }
     });
     for (let i = R.parts.length - 1; i >= 0; i--) { const q = R.parts[i]; q.t += dt; if (q.t > q.life) { R.parts.splice(i, 1); continue; } q.vy += 600 * dt; q.x += q.vx * dt; q.y += q.vy * dt; ctx.globalAlpha = 1 - q.t / q.life; ctx.fillStyle = q.c; ctx.fillRect(Math.round(q.x), Math.round(q.y), q.s, q.s); }
     ctx.globalAlpha = 1;
@@ -603,8 +609,13 @@ const G = (() => {
   function log(t) { const b = $('blog'); if (b) b.innerHTML = t; }
   function allyPos(a) { if (a.sx) return [a.sx, a.sy]; const d = $('pc_' + a.id); if (!d) return [W / 2, H - 80]; const r = d.getBoundingClientRect(); return [r.left + r.width / 2, r.top]; }
   const alive = arr => arr.filter(u => u.hp > 0);
+  const STALE = {}; // battaglia chiusa (caricamento, titolo) mentre un'azione era in corso
+  const bw = (b0, ms) => wait(ms).then(() => { if (B !== b0 || !B) throw STALE; });
   async function battleLoop() {
     const b0 = B; if (!b0) return;
+    try { await battleRounds(b0); } catch (x) { if (x !== STALE) throw x; }
+  }
+  async function battleRounds(b0) {
     while (B === b0 && !B.over) {
       B.round++;
       const order = [...alive(B.allies), ...alive(B.enemies)].sort((a, b) => (b.spd + rnd(0, 4)) - (a.spd + rnd(0, 4)));
@@ -617,8 +628,8 @@ const G = (() => {
         if (u.st.stun) { delete u.st.stun; log(`${u.name} è stordito!`); await wait(700); continue; }
         if (u.ally) {
           if (u.buf.turret) { const t = pickRand(alive(B.enemies)); if (t) { await wait(200); dealDmg(u, t, u.mag * .9, 'mag'); log('⚙ La torretta di Otto spara!'); await wait(500); if (checkEnd()) return; } }
-          updParty(u); B.actor = u;
-          const act = await allyTurn(u); B.lungeT0 = R.t; if (B.over) return;
+          updParty(u); B.actor = u; alive(B.enemies).forEach(x => { if (x.charging) x.armed = 1; }); // il colpo caricato parte solo dopo che il giocatore ha potuto reagire
+          const act = await allyTurn(u); if (B !== b0 || B.over) return;
           await doAction(u, act);
         } else { B.actor = null; await enemyTurn(u); }
         updParty(); if (checkEnd()) return;
@@ -671,78 +682,83 @@ const G = (() => {
     if ((!src.ally && src.st.blind && Math.random() < .5) || Math.random() < evade) { popAt(tgt, 'Mancato', '#ccc'); if (src.st.blind) delete src.st.blind; if (tgt.buf.counter && !src.ally) { setTimeout(() => { dealDmg(tgt, src, tgt.atk * 1.2); log(`${tgt.name} contrattacca!`); }, 250); } return 0; }
     let def = kind === 'mag' ? tgt.def * .3 : tgt.def * .5; if (tgt.buf.def) def *= 1.5;
     let d = power * 1.5 - def; if (src.buf && src.buf.atk && kind === 'atk') d *= 1.3;
-    if (src.ally && src.id === 'mira' && S.flags.dark >= 4) d *= 1.2;
+    if (src.ally && src.id === 'mira' && S.flags.dark >= 8) d *= 1.2;
     let crit = Math.random() < (o.crit || .07); if (src.buf && src.buf.shadow) { crit = true; delete src.buf.shadow; }
     if (crit) d *= 1.7; if (tgt.defending) d *= .5;
     d = Math.max(1, Math.round(d * rnd(.9, 1.1)));
     tgt.hp = Math.max(0, tgt.hp - d);
     if (!tgt.ally) { tgt.hurt = 1; tgt.hitT = R.t; if (!RM) R.freeze = Math.max(R.freeze, crit ? .11 : .07); R.shake = Math.max(R.shake, crit ? .35 : .18); }
     else R.shake = Math.max(R.shake, crit ? .5 : .35);
-    if (tgt.hp <= 0 && !tgt.ally) { const px = Math.max(2, Math.round(Math.min(W, H) / 130)), by = tgt.y + tgt.size * .2; for (let i = 0; i < 12; i++) R.parts.push({ x: tgt.x + rnd(-14, 14), y: by + rnd(-20, 10), vx: rnd(-120, 120), vy: rnd(-260, -80), s: px * (1 + (i % 2)), c: i % 3 ? (tgt.color || '#ff6a6a') : '#fff4d6', t: 0, life: rnd(.5, .8) }); }
+    if (tgt.hp <= 0 && !tgt.ally) { tgt.charging = false; const px = Math.max(2, Math.round(Math.min(W, H) / 130)), by = tgt.y + tgt.size * .2; for (let i = 0; i < 12; i++) R.parts.push({ x: tgt.x + rnd(-14, 14), y: by + rnd(-20, 10), vx: rnd(-120, 120), vy: rnd(-260, -80), s: px * (1 + (i % 2)), c: i % 3 ? (tgt.color || '#ff6a6a') : '#fff4d6', t: 0, life: rnd(.5, .8) }); }
     popAt(tgt, (crit ? '✦' : '') + d, tgt.ally ? '#ff8a8a' : crit ? '#ffe066' : '#fff', crit);
     AUDIO.sfx(crit ? 'crit' : 'hit');
     if (tgt.hp <= 0) { if (!tgt.ally) AUDIO.sfx('enemyDie'); else log(`${tgt.name} è a terra!`); }
     return d;
   }
-  function healU(u, amt, src) { if (u.hp <= 0) return; if (src && src.id === 'mira' && S.flags.dark >= 4) amt *= .8; amt = Math.round(amt); u.hp = Math.min(u.maxhp, u.hp + amt); popAt(u, '+' + amt, '#7dffa0'); }
+  function healU(u, amt, src) { if (u.hp <= 0) return; if (src && src.id === 'mira' && S.flags.dark >= 8) amt *= .8; amt = Math.round(amt); u.hp = Math.min(u.maxhp, u.hp + amt); popAt(u, '+' + amt, '#7dffa0'); }
   async function doAction(u, a) {
+    const b0 = B;
     u.defending = false;
-    if (a.k === 'def') { u.defending = true; u.mp = Math.min(u.maxmp, u.mp + u.maxmp * .12); log(`${u.name} si difende`); AUDIO.sfx('select'); await wait(400); return; }
-    if (a.k === 'atk') { const t = a.t && a.t.hp > 0 ? a.t : pickRand(alive(B.enemies)); log(`${u.name} attacca`); AUDIO.sfx('swing'); await wait(LUNGE_HIT * 1000); dealDmg(u, t, u.atk); await wait(450); return; }
+    if (a.k === 'def') { u.defending = true; u.mp = Math.min(u.maxmp, u.mp + u.maxmp * .12); log(`${u.name} si difende`); AUDIO.sfx('select'); await bw(b0, 400); return; }
+    if (a.k === 'atk') { const t = a.t && a.t.hp > 0 ? a.t : pickRand(alive(B.enemies)); log(`${u.name} attacca`); AUDIO.sfx('swing'); B.lungeT0 = R.t; await bw(b0, LUNGE_HIT * 1000); dealDmg(u, t, u.atk); await bw(b0, 450); return; }
     if (a.k === 'item') {
       const it = a.it; S.items[it]--; const st = ITEMS[it]; log(`${u.name} usa ${st.name}`); AUDIO.sfx('heal');
       if (it === 'tonico') healU(a.t, a.t.maxhp * .5);
       if (it === 'etere') { a.t.mp = Math.min(a.t.maxmp, a.t.mp + a.t.maxmp * .5); popAt(a.t, '+✦', '#8ab4ff'); }
       if (it === 'fenice') { a.t.hp = Math.round(a.t.maxhp * .5); a.t.st = {}; popAt(a.t, 'Rianimato', '#ffe066'); }
       if (it === 'te') alive(B.allies).forEach(x => { healU(x, x.maxhp * .35); x.st = {}; });
-      if (it === 'bomba') { R.flash = .5; R.flashCol = '#ffb04a'; AUDIO.sfx('explosion'); alive(B.enemies).forEach(e => { e.hp = Math.max(0, e.hp - (30 + 12 * S.lv)); e.hurt = 1; popAt(e, 30 + 12 * S.lv, '#ffb04a'); }); }
-      await wait(600); return;
+      if (it === 'bomba') { R.flash = .5; R.flashCol = '#ffb04a'; AUDIO.sfx('explosion'); alive(B.enemies).forEach(e => { e.hp = Math.max(0, e.hp - (30 + 12 * S.lv)); e.hurt = 1; e.hitT = R.t; popAt(e, 30 + 12 * S.lv, '#ffb04a'); if (e.hp <= 0) { e.charging = false; AUDIO.sfx('enemyDie'); } }); R.shake = Math.max(R.shake, .4); }
+      await bw(b0, 600); return;
     }
     const s = a.s, fx = s.fx; u.mp -= s.mp; log(`${u.name}: <b>${s.n}</b>`); AUDIO.sfx(fx.heal || fx.revive ? 'heal' : 'magic');
-    R.flash = .25; R.flashCol = ART.LOOK[u.id]?.rim || '#fff'; await wait(250);
+    R.flash = .25; R.flashCol = ART.LOOK[u.id]?.rim || '#fff';
+    if (['enemy', 'enemies', 'rand3'].includes(s.t)) { B.lungeT0 = R.t; await bw(b0, LUNGE_HIT * 1000); } else await bw(b0, 250); // affondo solo per le tecniche offensive
     const es = alive(B.enemies);
     const pw = fx.mag ? u.mag * fx.mag : u.atk * (fx.atk || 1); const kind = fx.mag ? 'mag' : 'atk';
     if (s.t === 'enemy') { const t = a.t && a.t.hp > 0 ? a.t : pickRand(es); let p = pw; if (fx.exec && t.hp / t.maxhp < .3) p *= 2; dealDmg(u, t, p, kind, { crit: fx.crit }); if (fx.blind && Math.random() < fx.blind) t.st.blind = 1; if (fx.stun && Math.random() < fx.stun && !t.boss) t.st.stun = 1; if (fx.poison) t.st.poison = 3; if (fx.steal) { if (Math.random() < .6) { const m = 10 + S.lv * 4; S.money += m; popAt(t, `+${m} Lumen`, '#ffe066'); } else { const it = pickRand(['tonico', 'etere', 'tonico', 'bomba']); S.items[it] = (S.items[it] || 0) + 1; toast(`Rubato: ${ITEMS[it].name}`); } } }
     else if (s.t === 'enemies') { R.shake = .4; es.forEach(t => dealDmg(u, t, pw, kind)); }
-    else if (s.t === 'rand3') { for (let i = 0; i < 3; i++) { const t = pickRand(alive(B.enemies)); if (!t) break; dealDmg(u, t, pw, kind); await wait(220); } }
+    else if (s.t === 'rand3') { for (let i = 0; i < 3; i++) { const t = pickRand(alive(B.enemies)); if (!t) break; dealDmg(u, t, pw, kind); await bw(b0, 220); } }
     else if (s.t === 'ally' && fx.heal) healU(a.t, u.mag * fx.heal + 10, u);
     else if (s.t === 'allies' && fx.heal) alive(B.allies).forEach(x => healU(x, u.mag * fx.heal + 8, u));
     else if (s.t === 'allies' && fx.buff) alive(B.allies).forEach(x => { x.buf[fx.buff] = 3; popAt(x, { atk: 'ATT ↑', def: 'DIF ↑', evade: 'Bruma' }[fx.buff], '#ffe066'); });
     else if (s.t === 'ally' && fx.protect) { a.t.buf.protectBy = 2; popAt(a.t, 'Protetto', '#9fd8ff'); }
     else if (s.t === 'ko') { a.t.hp = Math.round(a.t.maxhp * fx.revive); a.t.st = {}; popAt(a.t, 'Rianimato', '#ffe066'); }
     else if (s.t === 'self') { if (fx.counter) { u.buf.counter = 2; popAt(u, 'Postura', '#ffe066'); } if (fx.turret) { u.buf.turret = 3; popAt(u, 'Torretta!', '#ffe066'); } if (fx.shadow) { u.buf.shadow = 1; u.buf.shadowEv = 2; popAt(u, 'Ombra', '#c08aff'); } }
-    await wait(550);
+    await bw(b0, 550);
   }
   async function enemyTurn(e) {
+    const b0 = B;
     const targets = alive(B.allies); if (!targets.length) return;
     const actions = e.boss && e.hp < e.maxhp * .5 ? 2 : 1;
     for (let k = 0; k < actions; k++) {
       if (B.over || e.hp <= 0) return;
       const tg = alive(B.allies); if (!tg.length) return;
       const t = pickRand(tg);
-      if (e.charging) { e.charging = false; log(`<b>${e.name}</b> scatena il colpo caricato!`); e.lungeT0 = R.t; await wait(LUNGE_HIT * 1000); R.flash = .5; R.flashCol = '#ff4a2a'; AUDIO.sfx('explosion'); await wait(100); dealDmg(e, t, e.atk * 2.2); updParty(); await wait(700); continue; }
+      if (e.charging && !e.armed) { log(`<b>${e.name}</b> continua a caricare…`); await bw(b0, 500); return; }
+      if (e.charging) { e.charging = false; e.armed = 0; log(`<b>${e.name}</b> scatena il colpo caricato!`); e.lungeT0 = R.t; await bw(b0, LUNGE_HIT * 1000); R.flash = .5; R.flashCol = '#ff4a2a'; AUDIO.sfx('explosion'); await bw(b0, 100); dealDmg(e, t, e.atk * 2.2); updParty(); await bw(b0, 700); continue; }
       let sk = pickRand(e.skills);
       if (sk === 'heal' && e.hp > e.maxhp * .6) sk = 'strike';
       if (sk === 'guard' && e.buf.def) sk = 'strike';
       const nm = { strike: 'attacca', heavy: 'sferra un colpo pesante', multi: 'colpisce a raffica', sweep: 'attacca tutto il gruppo', drain: 'prosciuga energia', poison: 'avvelena', stun: 'tenta di stordire', heal: 'si rigenera', guard: 'si protegge', charge: 'sta caricando un colpo devastante! (Difendi dimezza il danno)' }[sk];
-      log(`<b>${e.name}</b> ${nm}`); await wait(150);
-      if (!['heal', 'guard', 'charge'].includes(sk)) { e.lungeT0 = R.t; await wait(LUNGE_HIT * 1000); } else await wait(200);
+      log(`<b>${e.name}</b> ${nm}`); await bw(b0, 150);
+      if (!['heal', 'guard', 'charge'].includes(sk)) { e.lungeT0 = R.t; await bw(b0, LUNGE_HIT * 1000); } else await bw(b0, 200);
       switch (sk) {
         case 'strike': dealDmg(e, t, e.atk); break;
         case 'heavy': R.shake = .5; dealDmg(e, t, e.atk * 1.6); break;
-        case 'multi': dealDmg(e, t, e.atk * .6); await wait(200); dealDmg(e, pickRand(alive(B.allies)) || t, e.atk * .6); break;
+        case 'multi': dealDmg(e, t, e.atk * .6); await bw(b0, 200); dealDmg(e, pickRand(alive(B.allies)) || t, e.atk * .6); break;
         case 'sweep': R.shake = .6; alive(B.allies).forEach(a => dealDmg(e, a, e.atk * .65)); break;
         case 'drain': { const d = dealDmg(e, t, e.mag * .9, 'mag'); e.hp = Math.min(e.maxhp, e.hp + d * .5); break; }
         case 'poison': if (dealDmg(e, t, e.atk * .6)) t.st.poison = 3; break;
         case 'stun': if (dealDmg(e, t, e.atk * .8) && Math.random() < .3) { t.st.stun = 1; popAt(t, 'Stordito', '#ffe066'); } break;
         case 'heal': { const amt = e.maxhp * .22; e.hp = Math.min(e.maxhp, e.hp + amt); popAt(e, '+' + Math.round(amt), '#7dffa0'); AUDIO.sfx('heal'); break; }
         case 'guard': e.buf.def = 2; popAt(e, 'DIF ↑', '#9fd8ff'); break;
-        case 'charge': e.charging = true; AUDIO.sfx('alarm'); updParty(); await wait(420); return; // il colpo arriva al turno dopo: il giocatore deve poter reagire
+        case 'charge': e.charging = true; AUDIO.sfx('alarm'); updParty(); await bw(b0, 420); return; // il colpo arriva al turno dopo: il giocatore deve poter reagire
       }
-      updParty(); await wait(420);
+      updParty(); await bw(b0, 420);
     }
   }
   function checkEnd() {
+    if (!B) return true;
     if (!alive(B.enemies).length) { finishBattle(true); return true; }
     if (!alive(B.allies).length) { finishBattle(false); return true; }
     return false;
