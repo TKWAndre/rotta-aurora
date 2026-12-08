@@ -586,7 +586,7 @@ const G = (() => {
     const L = def.lv, r = ROLE[def.role] || {}; const easy = S.diff === 'story' ? .65 : 1;
     const ng = 1 + S.ng * .15;
     return {
-      maxhp: Math.round((22 + 13 * L) * (def.role === 'boss' ? Math.min(11, 3.4 + .36 * L) : (r.hp || 1)) * easy * ng) /* boss: più leggeri all'inizio (cap.1 ×4.5), più resistenti in fondo (cap.9 ×10.6) */, atk: (7 + 2.6 * L) * (r.atk || 1) * easy * ng, def: (3 + 1.5 * L) * (r.def || 1),
+      maxhp: Math.round((22 + 13 * L) * (def.role === 'boss' ? Math.min(9, 4.2 + .2 * L) : (r.hp || 1)) * easy * ng) /* boss: più leggeri all'inizio (cap.1 ×4.8), più resistenti in fondo (cap.9 ×8.2) */, atk: (7 + 2.6 * L) * (r.atk || 1) * easy * ng, def: (3 + 1.5 * L) * (r.def || 1),
       mag: (7 + 2.6 * L) * (r.mag || 1) * easy * ng, spd: (7 + L) * (r.spd || 1), xp: Math.round((8 + 6 * L) * (def.role === 'boss' ? 6 : 1)), money: Math.round((4 + 2.2 * L) * (def.role === 'boss' ? 5 : 1))
     };
   }
