@@ -1,21 +1,31 @@
 // Regressione automatica in Chrome headless (iPhone orizzontale).
 // node tools/regress.mjs [url] [fasi]   fasi: load,perf,flows,play,offline (default: tutte tranne offline)
-// Richiede il server locale (es. python3 -m http.server 8791 dalla cartella del gioco) e Google Chrome su macOS.
+// Senza url avvia da solo un piccolo server sulla cartella del gioco. Chrome: quello di macOS, oppure CHROME=/percorso/del/browser.
 import { spawn } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, rmSync, readFileSync, existsSync, statSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, sep } from 'node:path';
 
-const URL0 = process.argv[2] || 'http://127.0.0.1:8791/';
+let URL0 = process.argv[2] && process.argv[2] !== '-' ? process.argv[2] : null;
+let srv = null;
+if (!URL0) { // server statico interno sulla cartella del gioco
+  const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..');
+  const MIME = { html: 'text/html', js: 'text/javascript', json: 'application/json', png: 'image/png', jpg: 'image/jpeg', css: 'text/css', webmanifest: 'application/manifest+json' };
+  srv = createServer((q, r) => { let u; try { u = decodeURIComponent(new URL(q.url, 'http://x').pathname); } catch { r.writeHead(400); return r.end(); } if (u.endsWith('/')) u += 'index.html'; const f = join(ROOT, u); if (!(f === ROOT || f.startsWith(ROOT + sep)) || !existsSync(f) || statSync(f).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': MIME[f.split('.').pop()] || 'application/octet-stream' }); r.end(readFileSync(f)); });
+  await new Promise(ok => srv.listen(0, '127.0.0.1', ok)); URL0 = `http://127.0.0.1:${srv.address().port}/`;
+}
 const PHASES = (process.argv[3] || 'load,perf,flows,play').split(',');
-const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const PORT = 9300 + Math.floor(Math.random() * 500);
 const dir = mkdtempSync(join(tmpdir(), 'ra-chrome-'));
-const proc = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${PORT}`, `--user-data-dir=${dir}`, '--no-first-run', '--no-default-browser-check', '--autoplay-policy=no-user-gesture-required', '--mute-audio', 'about:blank'], { stdio: 'ignore' });
+const proc = spawn(CHROME, ['--headless=new', ...(process.platform === 'linux' ? ['--no-sandbox'] : []), `--remote-debugging-port=${PORT}`, `--user-data-dir=${dir}`, '--no-first-run', '--no-default-browser-check', '--autoplay-policy=no-user-gesture-required', '--mute-audio', 'about:blank'], { stdio: 'ignore' });
+proc.on('error', e => { console.log('Chrome non avviabile: ' + e.message); if (srv) srv.close(); process.exit(1); });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let page;
 for (let i = 0; i < 50 && !page; i++) { await sleep(200); try { const l = await (await fetch(`http://127.0.0.1:${PORT}/json/list`)).json(); page = l.find(t => t.type === 'page'); } catch (e) { } }
-if (!page) { console.log('Chrome non avviato'); process.exit(1); }
+if (!page) { console.log('Chrome non avviato'); try { proc.kill(); } catch {} if (srv) srv.close(); process.exit(1); }
 const ws = new WebSocket(page.webSocketDebuggerUrl);
 await new Promise(r => ws.onopen = r);
 let id = 0; const pend = new Map(), listeners = [];
@@ -94,7 +104,7 @@ if (PHASES.includes('flows')) {
 const DRIVER = `window.__auto = async ({ maxMs, style, seed }) => {
   const $ = id => document.getElementById(id), sleep = ms => new Promise(r => setTimeout(r, ms));
   let s = seed; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
-  const t0 = performance.now(), log = { righe: 0, scelte: 0, battaglie: 0, nodi: 0, riprove: 0, capitoli: [], finale: null, bloccato: null };
+  const t0 = performance.now(), log = { righe: 0, scelte: 0, battaglie: 0, nodi: 0, riprove: 0, capitoli: [], livelloLumen: {}, finale: null, bloccato: null };
   let lastSig = '', lastT = performance.now(), battleSeen = false;
   while (performance.now() - t0 < maxMs) {
     await sleep(12);
@@ -102,7 +112,7 @@ const DRIVER = `window.__auto = async ({ maxMs, style, seed }) => {
     const sig = [R.mode, S && S.ch, S && S.scene, $('tx').textContent, ovl.innerHTML.length, $('ch').children.length, S && S.mapAt, R.mode === 'battle' ? ($('blog') && $('blog').textContent) + ($('ebars') && $('ebars').textContent) + ($('pcs') && $('pcs').textContent) : ''].join('|');
     if (sig !== lastSig) { lastSig = sig; lastT = performance.now(); }
     else if (performance.now() - lastT > 20000) { log.bloccato = sig.slice(0, 160) + ' || overlay: ' + ovl.textContent.slice(0, 100); break; }
-    if (S && !log.capitoli.includes(S.ch)) log.capitoli.push(S.ch);
+    if (S && !log.capitoli.includes(S.ch)) log.capitoli.push(S.ch); if (S && !(S.ch in log.livelloLumen)) log.livelloLumen[S.ch] = 'Liv.' + S.lv + ' ' + S.money + 'L';
     if ($('eg')) { log.finale = ovl.querySelector('h1')?.textContent; break; }
     if ($('cineSkip')) { $('cineSkip').click(); continue; }
     if ($('card')) { $('card').click(); continue; }
@@ -167,5 +177,5 @@ if (PHASES.includes('offline')) {
 
 console.log(JSON.stringify(out, null, 1));
 console.log('\nPROBLEMI (' + problems.length + '):'); [...new Set(problems)].slice(0, 60).forEach(p => console.log(' ' + p));
-ws.close(); proc.kill(); await sleep(300); try { rmSync(dir, { recursive: true, force: true }); } catch (e) { }
+ws.close(); proc.kill(); if (srv) srv.close(); await sleep(300); try { rmSync(dir, { recursive: true, force: true }); } catch (e) { }
 process.exit(0);

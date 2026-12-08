@@ -77,7 +77,20 @@ button{font-family:inherit;color:var(--ink);background:none;border:0;cursor:poin
 .btn:active{background:rgba(242,196,109,.3)}
 .btn.small{padding:9px;font-size:14px}
 .btn[disabled]{opacity:.35}
-.tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding-bottom:6px}
+.tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:6px 16px;position:sticky;top:calc(-20px - var(--sat));z-index:2;margin:0 -16px 8px;background:rgba(4,3,12,.92)}
+.tabs~h1{display:none}
+.ov.swap{animation:none}.ov.swap>*{animation:fade .16s both}
+#ovl:not(:empty)~#toasts{top:auto;bottom:calc(24px + var(--sab))}
+.btn.chap{text-align:left;padding:10px 14px;display:grid;grid-template-columns:auto 1fr;gap:0 12px;align-items:center}
+.btn.chap .n{font-size:22px;color:var(--gold);width:28px;text-align:center;grid-row:span 2;font-weight:400}
+.btn.chap small{color:var(--dim);font-size:12.5px}
+.wallet{display:inline-block;font-size:15px;padding:4px 14px;border:1px solid var(--line);border-radius:20px;color:var(--gold2);margin-bottom:6px}
+.shopgrid [data-k]{min-width:76px}
+.card.bought{animation:bought .3s ease-out}
+@keyframes bought{50%{box-shadow:0 0 0 2px var(--gold),0 0 18px rgba(242,196,109,.5)}}
+.endbox{margin-top:26vh;text-align:center}
+.defeat{animation:fade .5s both}.defeat h1{color:#b9b3d0;text-shadow:none}
+.vict h1{font-size:40px;text-shadow:0 0 24px rgba(255,200,120,.6)}
 .tabs button{flex:0 0 auto;padding:8px 12px;border-radius:12px;font-size:14px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04)}
 .tabs button.on{background:var(--gold);color:#111}
 .card{padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);margin:8px 0;font-size:15px;line-height:1.45}
@@ -88,7 +101,11 @@ button{font-family:inherit;color:var(--ink);background:none;border:0;cursor:poin
 .bar.mp i{background:linear-gradient(90deg,#7aa2e8,#b49ae8)}
 .bar.xp i{background:linear-gradient(90deg,var(--gold),#fff1c1)}
 .hearts{color:#ff6a8a;letter-spacing:2px;font-size:14px}
-input[type=range]{width:100%}
+input[type=range]{width:100%;-webkit-appearance:none;appearance:none;background:transparent;height:28px;margin-top:6px;accent-color:var(--gold)}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:4px;background:rgba(255,255,255,.12)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:var(--gold2);border:2px solid #c9953f;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+input[type=range]::-moz-range-track{height:6px;border-radius:4px;background:rgba(255,255,255,.12)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--gold2);border:2px solid #c9953f}
 /* title */
 #title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 28px calc(40px + var(--sab))}
 #title .logo{position:absolute;top:18vh;left:0;right:0;text-align:center}
@@ -98,6 +115,10 @@ input[type=range]{width:100%}
 .tap{position:absolute;bottom:calc(8vh + var(--sab));left:0;right:0;text-align:center;letter-spacing:.3em;font-size:13px;animation:breathe 2.4s ease-in-out infinite;color:var(--gold2);text-shadow:0 0 14px #000,0 0 6px #000,0 1px 2px #000}
 @keyframes breathe{50%{opacity:.55}}
 #tNew,#tCont{background:linear-gradient(180deg,#f6d58a,#c9953f);color:#1a1022;font-weight:600;border-color:#ffe3a3;text-shadow:none}
+#tCont~#tNew{background:linear-gradient(90deg,rgba(50,36,96,.9),rgba(24,18,50,.9));color:var(--ink);font-weight:400;border-color:var(--line)}
+#tCont small{display:block;font-weight:400;font-size:12.5px;margin-top:2px;color:#4a3524}
+#title .menu>*{animation:pop .35s cubic-bezier(.2,.8,.2,1) both}
+#title .menu>:nth-child(2){animation-delay:.04s}#title .menu>:nth-child(3){animation-delay:.08s}#title .menu>:nth-child(4){animation-delay:.12s}#title .menu>:nth-child(5){animation-delay:.16s}#title .menu>:nth-child(n+6){animation-delay:.2s}
 #tNew small,#tCont small{color:#4a3520!important}
 #title .logo:before{content:"";position:absolute;inset:-30px 0;background:radial-gradient(closest-side,rgba(6,4,20,.6),transparent);z-index:-1}
 /* cards */
@@ -108,7 +129,7 @@ input[type=range]{width:100%}
 #card h4{margin:0;letter-spacing:.4em;font-size:12px;color:var(--dim);text-transform:uppercase}
 #card p{font-style:italic;color:#d8cfe8;font-size:16px;max-width:340px}
 /* toast */
-#toasts{position:absolute;top:calc(60px + var(--sat));left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
+#toasts{z-index:60;position:absolute;top:calc(60px + var(--sat));left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
 .toast{padding:8px 16px;border-radius:20px;background:rgba(10,8,24,.88);border:1px solid var(--line);font-size:14px;animation:toast 2.6s both}
 @keyframes toast{0%{opacity:0;transform:translateY(-10px)}10%,80%{opacity:1;transform:none}100%{opacity:0}}
 /* battle */
@@ -163,6 +184,11 @@ input[type=range]{width:100%}
   #card h1{font-size:28px}
   .ov{padding-left:calc(16px + env(safe-area-inset-left));padding-right:calc(16px + env(safe-area-inset-right))}
   .ov>*{max-width:640px;margin-left:auto;margin-right:auto}
+  .chapgrid,.shopgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+  .shopgrid{align-items:stretch}.shopgrid .card{margin:4px 0;display:flex;flex-direction:column;justify-content:center}
+  .tabs{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start}
+  .ov>.tabs{max-width:none}
+  .endbox{margin-top:8vh}
   #bt .acts{left:auto;right:calc(10px + env(safe-area-inset-right));width:58%;bottom:calc(98px + var(--sab));gap:6px;grid-template-columns:repeat(4,1fr)}
   #bt .acts button{padding:7px 8px;font-size:13.5px}
   #bt .acts button small{font-size:10px}
@@ -185,8 +211,8 @@ input[type=range]{width:100%}
     <div id="ch"></div>
   </div>
   <div class="layer" id="top"><span class="pill hidden" id="pillCh"></span><button id="menuBtn" class="hidden">☰</button></div>
-  <div class="layer" id="toasts"></div>
   <div class="layer" id="ovl"></div>
+  <div class="layer" id="toasts"></div>
 </div>
 <script>
 // Caricatore robusto: carica gli script in ordine, ritenta se la rete inciampa, avvisa invece di restare a schermo nero.
