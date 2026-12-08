@@ -861,7 +861,10 @@ G.chapter({
         "@bram:surprised Piccola fiamma...?",
         "Otto ha in mano il Nucleo di Riserva. Le dita le tremano. Poi smettono di tremare.",
         "@otto Mani che amano. Ce l'ha detto la nonna, ce l'hanno detto le lapidi. Io non ho mani perfette. Ma ti voglio bene, testone di pietra. Quindi funzionerà.",
-        "@mira Otto, cosa ti serve?",
+        {choice:[
+          {t:"«Otto, cosa ti serve?»", aff:{otto:1}, then:["@mira Otto, cosa ti serve?"]},
+          {t:"«Fallo. Mi fido delle tue mani.»", aff:{otto:2}, then:["@mira:serious Fallo, Otto. Mi fido delle tue mani.", "@otto:surprised ...Allora fidati fino in fondo."]},
+        ]},
         "@otto:serious La lampada, capitana. Tienimi la luce. Come stanotte.",
         "Sollevi la lanterna. Kai e Nuvola si mettono alla porta della sala macchine, a guardia.",
         {sfx:'magic'}, {fx:'flash'},
@@ -929,7 +932,21 @@ G.chapter({
         "@bram:serious E tu, piccola lampada.",
         "@bram:happy Grazie di avermi svegliato. Grazie per il nome inventato delle stelle. Grazie per avermi detto che ero vivo.",
         "@bram Lo ero. Lo sono. Fino all'ultimo istante.",
-        "@mira:hurt Bram... ti prego...",
+        {choice:[
+          {t:"«Ti prego... resta.»", aff:{bram:1}, then:[
+            "@mira:hurt Bram... ti prego... resta.",
+            "@bram:sad Resto, piccola lampada. Nella luce che porterai a Est. Guarda bene, e mi troverai.",
+          ]},
+          {t:"«La porterò io, l'alba. Te lo giuro.»", aff:{bram:1}, then:[
+            "@mira:serious La porterò io, Bram. L'alba. Fino in fondo. Te lo giuro.",
+            "@bram:happy Lo so. Per questo posso andare tranquillo.",
+          ]},
+          {t:"Non dire niente. Stringergli la mano.", aff:{bram:1, nuvola:1}, then:[
+            "Non trovi le parole. Il Silenzio, qui, se le prenderebbe comunque. Gli prendi la mano di pietra, enorme, e la stringi più forte che puoi.",
+            "Lui ricambia. Piano, come se avesse paura di romperti.",
+            "@bram:happy Va bene così. Le cose più vere non hanno bisogno di voce.",
+          ]},
+        ]},
         {music:'sad'},
         {sfx:'magic'}, {fx:'flash'},
         "Bram estrae il suo nucleo. È una piccola sfera d'oro, calda come una mano. La posa nel vano della nave con la delicatezza con cui si posa un uccellino nel nido.",
