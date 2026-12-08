@@ -26,6 +26,16 @@ const G = (() => {
     alba_di_tutti: "L'Alba di Tutti", prezzo_luce: 'Il Prezzo della Luce', ronin_cartografa: 'Il Rōnin e la Cartografa',
     corona_ferro: 'Corona di Ferro', regina_notte: 'La Regina della Notte', tradimento: "Il Furto dell'Alba", notte_eterna: 'La Notte Eterna'
   };
+  const END_HINT = { // indizi per i finali non ancora scoperti: dicono la direzione, non la ricetta
+    alba_di_tutti: 'Nessuno lasciato indietro: compagni vicini, mani pulite, nessun patto con il nemico.',
+    prezzo_luce: 'Alla fine, lasciar andare chi ami perché il sole torni per tutti.',
+    ronin_cartografa: 'Un legame più forte di ogni altro con chi porta la spada.',
+    corona_ferro: "Un patto con l'Ammiraglio, mantenuto fino in fondo.",
+    regina_notte: "Lasciare che l'oscurità cresca, e prendere l'Aurora per sé.",
+    tradimento: 'Una ladra che tradisce, e che nessuno riporta indietro.',
+    notte_eterna: "Rifiutare l'ultimo prezzo, o fuggire davanti al Re Vuoto."
+  };
+  const endList = cur => '<div class="endgrid">' + Object.entries(ENDINGS).map(([k, v]) => P.endings[k] ? `<div class="card${k === cur ? ' new' : ''}">✦ <b>${v}</b></div>` : `<div class="card lock"><span class="q">✧ ???</span><small>${END_HINT[k] || ''}</small></div>`).join('') + '</div>';
   const ITEMS = {
     tonico: { name: 'Tonico', desc: 'Cura il 50% della salute di un alleato.', price: 30, t: 'ally' },
     etere: { name: 'Etere', desc: "Ripristina il 50% dell'Etere di un alleato.", price: 50, t: 'ally' },
@@ -116,14 +126,18 @@ const G = (() => {
   // retro pass: downsample the painted frame, posterize with ordered dithering, upscale with hard pixels
   const PXC = document.createElement('canvas'), PXG = PXC.getContext('2d', { willReadFrequently: true });
   const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v / 16 - .5));
+  function quantize(g, w, h, cine) { // riduzione colori con retinatura Bayer, come il passaggio retrò
+    const d = g.getImageData(0, 0, w, h), a = d.data, st = 255 / (cine === 'tex' ? 22 : cine ? 28 : 16), f = cine === 'tex' ? .55 : cine ? .15 : .25; // 'tex': retinatura impressa nell'illustrazione, si muove con lei
+    for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i += 4) { const b = BAYER[(y & 3) * 4 + (x & 3)] * st * f; a[i] = Math.round((a[i] + b) / st) * st; a[i + 1] = Math.round((a[i + 1] + b) / st) * st; a[i + 2] = Math.round((a[i + 2] + b) / st) * st; }
+    g.putImageData(d, 0, 0);
+  }
+  const pxK = () => Math.max(3, Math.round(Math.min(W, H) / 130));
   function pixelate(reuse) {
     const k = Math.max(3, Math.round(Math.min(W, H) / 130)), pw = Math.ceil(W / k), ph = Math.ceil(H / k);
     if (reuse && PXC.width === pw && PXC.height === ph) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false; ctx.drawImage(PXC, 0, 0, pw * k * DPR, ph * k * DPR); ctx.restore(); return; }
     if (PXC.width !== pw || PXC.height !== ph) { PXC.width = pw; PXC.height = ph; }
     PXG.imageSmoothingEnabled = true; PXG.drawImage(cv, 0, 0, cv.width, cv.height, 0, 0, pw, ph);
-    const d = PXG.getImageData(0, 0, pw, ph), a = d.data, st = 255 / (R.mode === 'cine' ? 28 : 16);
-    for (let y = 0, i = 0; y < ph; y++) for (let x = 0; x < pw; x++, i += 4) { const b = BAYER[(y & 3) * 4 + (x & 3)] * st * (R.mode === 'cine' ? .15 : .25); a[i] = Math.round((a[i] + b) / st) * st; a[i + 1] = Math.round((a[i + 1] + b) / st) * st; a[i + 2] = Math.round((a[i + 2] + b) / st) * st; }
-    PXG.putImageData(d, 0, 0);
+    quantize(PXG, pw, ph, R.mode === 'cine');
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false; ctx.drawImage(PXC, 0, 0, pw * k * DPR, ph * k * DPR); ctx.restore();
   }
   let last = performance.now();
@@ -151,7 +165,8 @@ const G = (() => {
       if (R.pShown && R.pAlpha > .01) { const k = EZ.outC(Math.min(1, R.pAlpha)); ART.drawPortrait(ctx, R.pShown.id, R.pShown.mood, px0, py0 + (1 - k) * 16, sc, R.t, R.pAlpha, NPCS[R.pShown.id]); }
       if (p) R.pShown = p;
     }
-    if (R.mode !== 'map' && R.mode !== 'battle') pixelate(R.mode === 'cine' && (R.pxN++ & 1)); // in cinematica il passaggio retrò si ricalcola a fotogrammi alterni
+    const cr = R.mode === 'cine' ? 'pixelated' : ''; if (cv.style.imageRendering !== cr) cv.style.imageRendering = cr; // su iPhone a 3x l'ingrandimento del canvas resta netto in cinematica
+    if (!(R.mode === 'cine' && R.cineTex) && R.mode !== 'map' && R.mode !== 'battle') pixelate(false); // passaggio retrò a ogni fotogramma (le illustrazioni delle cinematiche sono già pixelate)
     if (R.mode === 'world' && WORLD.drawWorldLabels) WORLD.drawWorldLabels(ctx, W, H);
     // popups
     for (let i = R.pops.length - 1; i >= 0; i--) {
@@ -376,18 +391,34 @@ const G = (() => {
         if (CS.i >= 0 && nx && nx.cut !== 'black' && !RM) { const c = CS.prev || (CS.prev = document.createElement('canvas')); if (c.width !== cv.width || c.height !== cv.height) { c.width = cv.width; c.height = cv.height; } const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); g.drawImage(cv, 0, 0); CS.prevT = R.t; } else CS.prevT = -9;
         CS.i++; if (CS.i >= CS.shots.length) return end(); const s = CS.shots[CS.i]; CS.t0 = R.t; CS.dur = (s.dur || (3200 + (s.text || '').length * 48)) / 1000;
         if (s.music !== undefined) AUDIO.play(s.music); if (s.sfx) AUDIO.sfx(s.sfx); if (s.fx === 'flash') { R.flash = .8; R.flashCol = '#ffe9b8'; } if (s.fx === 'shake') R.shake = 1; if (s.fx === 'redflash') { R.flash = .9; R.flashCol = '#ff2a2a'; }
+        if (s.img && IMG[s.img] && IMG[s.img].complete && IMG[s.img].naturalWidth) cineTex(IMG[s.img], s.img, zMean(s)); // prepara l'illustrazione prima del primo fotogramma
         if (!s.img && s.bg && !CS.bgCache[s.bg]) CS.bgCache[s.bg] = ART.prepare(s.bg, W, H, DPR);
         const tx = $('cineTx'), my = CS.i; tx.classList.remove('on'); clearTimeout(CS.txIn); clearTimeout(CS.txOut);
         CS.txIn = setTimeout(() => { if (!CS || CS.i !== my) return; tx.innerHTML = s.title ? `<b>${s.title}</b>${s.text ? '<br>' + s.text : ''}` : (s.text || ''); tx.classList.toggle('big', !!s.title); tx.classList.toggle('solo', !!s.title && !s.img && (!s.bg || s.bg === 'black')); if (s.text || s.title) tx.classList.add('on'); }, 450);
         CS.txOut = setTimeout(() => { if (CS && CS.i === my) tx.classList.remove('on'); }, Math.max(1200, CS.dur * 1000 - 600));
         clearTimeout(CS.tm); CS.tm = setTimeout(() => CS && next(), CS.dur * 1000);
       };
-      const end = () => { if (!CS) return; clearTimeout(CS.tm); clearTimeout(CS.txIn); clearTimeout(CS.txOut); CS = null; o.innerHTML = ''; R.mode = prevMode === 'cine' ? 'scene' : prevMode; setTop(); res(); };
+      const end = () => { R.cineTex = false; if (!CS) return; clearTimeout(CS.tm); clearTimeout(CS.txIn); clearTimeout(CS.txOut); CS = null; o.innerHTML = ''; R.mode = prevMode === 'cine' ? 'scene' : prevMode; setTop(); res(); };
       ui.onclick = e => { if (e.target.id === 'cineSkip') { AUDIO.sfx('back'); return end(); } if (R.t - CS.t0 > .6) next(); };
       R.fadeTarget = 0; next();
     });
   }
+  // illustrazioni delle cinematiche pixelate una volta sola: la panoramica scorre a passi di pixel del dispositivo, senza scatti
+  // texel alla scala media dello zoom dell'inquadratura (stessa grandezza dei pixel del resto del gioco),
+  // poi ingrandimento intero una volta sola e disegno con filtro bilineare: bordi netti, nessuno sfarfallio durante lo zoom
+  const CTEX = new Map(); let ACT = null;
+  function cineTex(im, key, zr) {
+    const k = pxK(), id = key + '@' + W + 'x' + H + '@' + zr.toFixed(3) + '@' + DPR; if (CTEX.has(id)) return CTEX.get(id);
+    const s0 = Math.max(W / im.naturalWidth, H / im.naturalHeight) * zr, tw = Math.ceil(im.naturalWidth * s0 / k), th = Math.ceil(im.naturalHeight * s0 / k);
+    const c = document.createElement('canvas'); c.width = tw; c.height = th; const g = c.getContext('2d', { willReadFrequently: true });
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, tw, th); quantize(g, tw, th, 'tex');
+    const m = Math.max(1, Math.min(Math.round(k * DPR), Math.floor(Math.sqrt(6e6 / (tw * th))))), u = document.createElement('canvas'); u.width = tw * m; u.height = th * m; const ug = u.getContext('2d'); ug.imageSmoothingEnabled = false; ug.drawImage(c, 0, 0, u.width, u.height);
+    const t = { u, tw, th }; CTEX.set(id, t); while (CTEX.size > 1) CTEX.delete(CTEX.keys().next().value); // solo l'inquadratura attuale
+    return t;
+  }
+  const zMean = s => { const c = s.cam || [[.5, .5, 1.08], [.5, .5, 1.0]]; return (c[0][2] + c[1][2]) / 2; };
   function drawCine(dt) {
+    R.cineTex = false;
     if (!CS) return; const s = CS.shots[CS.i]; if (!s) return;
     const k = Math.min(1, (R.t - CS.t0) / CS.dur), e = RM ? 1 : k * .85 + Math.sin(k * Math.PI / 2) * .15; // camera quasi lineare: il movimento non si ferma ai bordi dell'inquadratura
     const cam = s.cam || [[.5, .5, 1.08], [.5, .5, 1.0]];
@@ -398,22 +429,32 @@ const G = (() => {
     if (im && im.complete && im.naturalWidth) {
       const sc = Math.max(W / im.naturalWidth, H / im.naturalHeight) * z, iw = im.naturalWidth * sc, ih = im.naturalHeight * sc;
       let x = W / 2 - cx * iw, y = H / 2 - cy * ih; x = Math.min(0, Math.max(W - iw, x)); y = Math.min(0, Math.max(H - ih, y));
-      ctx.drawImage(im, x, y, iw, ih);
+      const tx = cineTex(im, s.img, zMean(s)); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'low'; ctx.drawImage(tx.u, x, y, iw, ih); R.cineTex = true; CS.grid = { x, y, T: iw / tx.tw };
     } else {
       const bg = CS.bgCache[s.bg || 'black'] || (CS.bgCache[s.bg || 'black'] = ART.prepare(s.bg || 'black', W, H, DPR));
       ctx.translate(W / 2, H / 2); ctx.scale(z, z); ctx.translate(-W * cx, -H * cy); ART.drawBg(ctx, bg, R.t, dt);
     }
     ctx.restore();
-    // actors
+    // attori e particelle: sopra un'illustrazione vanno su un livello a parte, pixelato come il resto
+    const over = R.cineTex && ((s.actors && s.actors.length) || ['snow', 'rain', 'embers', 'petals'].includes(s.fx));
+    let g = ctx;
+    if (over) { if (!ACT) { ACT = document.createElement('canvas'); ACT.s = document.createElement('canvas'); } const aw = Math.ceil(W), ah = Math.ceil(H); if (ACT.width !== aw || ACT.height !== ah) { ACT.width = aw; ACT.height = ah; } g = ACT.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, aw, ah); const m = ctx.getTransform(); g.setTransform(m.a / DPR, m.b / DPR, m.c / DPR, m.d / DPR, m.e / DPR, m.f / DPR); } // livello a risoluzione CSS, con lo stesso tremolio dello schermo
     (s.actors || []).forEach(a => {
       const p0 = a.from || [.5, .5], p1 = a.to || p0, ax = (p0[0] + (p1[0] - p0[0]) * (a.lin ? k : e)) * W, ay = (p0[1] + (p1[1] - p0[1]) * (a.lin ? k : e)) * H;
       const sc = (a.scale || 1) * Math.min(W, H) / 400;
-      if (a.k === 'ship') { ctx.save(); ctx.translate(ax, ay + Math.sin(R.t * 2) * 4); ctx.scale(sc * 1.6, sc * 1.6); WORLD.ship(ctx, 0, 0, a.face || 1, R.t); ctx.restore(); }
-      else if (a.k === 'enemy') ART.drawEnemy(ctx, a.look, a.color || '#fff', ax, ay, 100 * sc, R.t, 0, 0);
-      else (a.ids || [a.id]).forEach((id, i) => WORLD.walker(ctx, id, ax - (a.face || 1) * i * 30 * sc, ay, sc * 1.4, R.t + i, p1[0] !== p0[0], a.face || 1));
+      if (a.k === 'ship') { g.save(); g.translate(ax, ay + Math.sin(R.t * 2) * 2); g.scale(sc * 1.6, sc * 1.6); WORLD.ship(g, 0, 0, a.face || 1, R.t); g.restore(); }
+      else if (a.k === 'enemy') ART.drawEnemy(g, a.look, a.color || '#fff', ax, ay, 100 * sc, R.t, 0, 0);
+      else (a.ids || [a.id]).forEach((id, i) => WORLD.walker(g, id, ax - (a.face || 1) * i * 30 * sc, ay, sc * 1.4, R.t + i, p1[0] !== p0[0], a.face || 1));
     });
     if (s.fx === 'lightning' && !RM && Math.random() < .005 && R.t - (CS.lastL || 0) > 1.5) { CS.lastL = R.t; R.flash = .45; R.flashCol = '#c8ffe0'; AUDIO.sfx('thunder'); }
-    if (s.fx === 'snow' || s.fx === 'rain' || s.fx === 'embers' || s.fx === 'petals') { const pb = CS.bgCache['_p_' + s.fx] || (CS.bgCache['_p_' + s.fx] = { parts: [] }); /* light overlay particles */ ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 60; i++) { const sd = i * 97.13; const px = ((sd * 13.7 + R.t * (s.fx === 'rain' ? -120 : 12) * (1 + i % 3)) % (W + 40) + W + 40) % (W + 40) - 20; const py = ((sd * 7.3 + R.t * (s.fx === 'rain' ? 700 : s.fx === 'embers' ? -30 : 30) * (1 + i % 4 * .3)) % (H + 40) + H + 40) % (H + 40) - 20; if (s.fx === 'rain') { ctx.strokeStyle = 'rgba(170,220,255,.35)'; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px - 3, py + 14); ctx.stroke(); } else ART.glowCircle(ctx, px, py, s.fx === 'embers' ? 4 : 3, s.fx === 'embers' ? '#ffb547' : s.fx === 'petals' ? '#ff6a8a' : '#ffffff', .8); } ctx.restore(); }
+    if (s.fx === 'snow' || s.fx === 'rain' || s.fx === 'embers' || s.fx === 'petals') { const pb = CS.bgCache['_p_' + s.fx] || (CS.bgCache['_p_' + s.fx] = { parts: [] }); /* light overlay particles */ g.save(); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 60; i++) { const sd = i * 97.13; const px = ((sd * 13.7 + R.t * (s.fx === 'rain' ? -120 : 12) * (1 + i % 3)) % (W + 40) + W + 40) % (W + 40) - 20; const py = ((sd * 7.3 + R.t * (s.fx === 'rain' ? 700 : s.fx === 'embers' ? -30 : 30) * (1 + i % 4 * .3)) % (H + 40) + H + 40) % (H + 40) - 20; if (s.fx === 'rain') { g.strokeStyle = 'rgba(170,220,255,.35)'; g.beginPath(); g.moveTo(px, py); g.lineTo(px - 3, py + 14); g.stroke(); } else ART.glowCircle(g, px, py, s.fx === 'embers' ? 4 : 3, s.fx === 'embers' ? '#ffb547' : s.fx === 'petals' ? '#ff6a8a' : '#ffffff', .8); } g.restore(); }
+    if (over) { // stessa griglia dell'illustrazione: un attore fermo resta fermo durante la panoramica
+      const G = CS.grid, T = G.T, ox = ((G.x % T) + T) % T, oy = ((G.y % T) + T) % T, pw = Math.ceil(W / T) + 2, ph = Math.ceil(H / T) + 2, sm = ACT.s;
+      if (sm.width !== pw || sm.height !== ph) { sm.width = pw; sm.height = ph; } const sg = sm.getContext('2d', { willReadFrequently: true });
+      sg.setTransform(1, 0, 0, 1, 0, 0); sg.clearRect(0, 0, pw, ph); sg.imageSmoothingEnabled = true; sg.setTransform(1 / T, 0, 0, 1 / T, 1 - ox / T, 1 - oy / T); sg.drawImage(ACT, 0, 0, W, H); sg.setTransform(1, 0, 0, 1, 0, 0);
+      const hasA = s.actors && s.actors.length, d = sg.getImageData(0, 0, pw, ph), a = d.data; for (let i = 3; i < a.length; i += 4) a[i] = hasA ? (a[i] < 110 ? 0 : 255) : Math.ceil(a[i] / 85) * 85; sg.putImageData(d, 0, 0); if (hasA) quantize(sg, pw, ph, true);
+      ctx.save(); ctx.setTransform(DPR * T, 0, 0, DPR * T, DPR * (ox - T), DPR * (oy - T)); ctx.imageSmoothingEnabled = false; if (!hasA) ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(sm, 0, 0); ctx.restore();
+    }
     // fade at shot start/end
     // passaggio dal nero solo all'inizio, al nero solo alla fine o con cut:'black'; tra le inquadrature dissolvenza incrociata
     const first = CS.i === 0, lastShot = CS.i === CS.shots.length - 1, el = R.t - CS.t0;
@@ -421,7 +462,7 @@ const G = (() => {
     if (CS.prev && !first && s.cut !== 'black' && R.t - CS.prevT < .7) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1 - EZ.smooth((R.t - CS.prevT) / .7); ctx.drawImage(CS.prev, 0, 0); ctx.restore(); }
     const a = 1 - Math.min(fin, fout); if (a > 0) { ctx.fillStyle = `rgba(0,0,0,${a})`; ctx.fillRect(0, 0, W, H); }
     // letterbox
-    const bar = H * (W > H ? .1 : .17); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, bar); ctx.fillRect(0, H - bar, W, bar);
+    const bar = Math.round(H * (W > H ? .1 : .17) / pxK()) * pxK(); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, bar); ctx.fillRect(0, H - bar, W, bar);
     const vh = W > H ? 120 : 220, gk = W + 'x' + H; if (!CS.vg || CS.vgK !== gk) { CS.vgK = gk; CS.vg = ctx.createLinearGradient(0, H - bar - vh, 0, H - bar); CS.vg.addColorStop(0, 'rgba(0,0,0,0)'); CS.vg.addColorStop(1, `rgba(0,0,0,${W > H ? .55 : .8})`); }
     ctx.fillStyle = CS.vg; ctx.fillRect(0, H - bar - vh, W, vh);
   }
@@ -799,7 +840,7 @@ const G = (() => {
     const h = Math.floor(S.time / 3600), m = Math.floor(S.time / 60) % 60;
     const o = overlay(`<h1>${ENDINGS[id]}</h1><div class="card" style="text-align:center">Tempo di gioco: <b>${h}h ${m}m</b> · Livello ${S.lv}<br>Finali scoperti: <b>${n}/7</b></div>
       <div class="card"><b>Grazie per aver viaggiato sulla Libellula.</b><br><br>Ogni scelta cambia la rotta: prova a risparmiare chi hai condannato, a fidarti di chi hai respinto, o a cedere all'oscurità. Con <i>Nuova Partita+</i> mantieni livello e oggetti, e il pulsante SALTA scorre il testo già letto.</div>
-      <h3>Finali</h3>${Object.entries(ENDINGS).map(([k, v]) => `<div class="card">${P.endings[k] ? '✦ <b>' + v + '</b>' : '🔒 ???'}</div>`).join('')}
+      <h3>Finali</h3>${endList(id)}
       <button class="btn" id="eg">Torna al titolo</button>`);
     $('eg').onclick = () => { closeOverlay(); titleScreen(); };
   }
@@ -886,7 +927,7 @@ const G = (() => {
     $('tNew').onclick = go(async () => { if (auto && !(await ask('Iniziare una nuova partita? Il salvataggio automatico verrà sostituito (gli slot manuali restano).'))) return; newGame(); });
     if (ends) $('tNg').onclick = go(() => { const base = LS.get('ng_base', null) || auto || LS.get('save_1', null); newGame(base ? { lv: Math.max(base.lv, 1), items: base.items, money: base.money, ng: base.ng || 0 } : null); });
     $('tLoad').onclick = go(() => { let h = '<h1>Carica</h1>'; for (let i = 1; i <= 3; i++) { const sd = LS.get('save_' + i, null); h += `<div class="card">${describeSave(sd)}${sd ? `<button class="btn small" data-l="${i}">Carica</button>` : ''}</div>`; } const ov = overlay(h + '<button class="btn" id="lx">Indietro</button>'); ov.querySelectorAll('[data-l]').forEach(b => b.onclick = () => loadState(LS.get('save_' + b.dataset.l))); $('lx').onclick = titleScreen; });
-    $('tExtra').onclick = go(() => { const ov = overlay(`<h1>Finali</h1>${Object.entries(ENDINGS).map(([k, v]) => `<div class="card">${P.endings[k] ? '✦ <b>' + v + '</b>' : '🔒 ???'}</div>`).join('')}${menuOptions()}<button class="btn" id="ex">Indietro</button>`); bindOptions(); $('ex').onclick = titleScreen; });
+    $('tExtra').onclick = go(() => { const ov = overlay(`<h1>Finali</h1>${endList()}${menuOptions()}<button class="btn" id="ex">Indietro</button>`); bindOptions(); $('ex').onclick = titleScreen; });
   }
   // stato offline (dal service worker)
   let OFF = null;
