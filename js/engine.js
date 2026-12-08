@@ -119,7 +119,7 @@ const G = (() => {
     if (R.bg) R.bg = ART.prepare(R.bg.id, W, H, DPR);
     R.bgPrev = null;
     if (R.mode === 'map' && S) { ROOMS.build(CH[S.ch], W, H); ROOMS.placeAt(S.mapAt); renderMapNodes(); }
-    if (B) { layoutEnemies(); B.enemies.forEach((e, i) => { const d = $('eb' + i); if (d) { d.style.left = e.x + 'px'; d.style.top = barTop(e) + 'px'; } }); }
+    if (B) { layoutEnemies(); B.enemies.forEach((e, i) => { const d = $('eb' + i); if (d) { d.style.left = e.x + 'px'; d.style.top = barTop(e) + 'px'; d.style.width = ebW(); } }); }
   }
   function setBg(id) {
     if (R.bg && R.bg.id === id) return;
@@ -608,6 +608,7 @@ const G = (() => {
       setTimeout(battleLoop, 700);
     });
   }
+  const ebW = () => Math.round(Math.min(140, (W > H ? W * .5 / B.enemies.length : W / (B.enemies.length + 1)) - 6)) + 'px'; // etichette che non si sovrappongono
   function layoutEnemies() { const es = B.enemies, n = es.length, land = W > H; es.forEach((e, i) => { if (land) { const sz = e.boss ? H * .42 : Math.min(W * .5 / (n + .3), H * .3); e.size = sz; e.x = W * .46 + W * .5 * (i + .5) / n; e.y = H * (e.boss ? .38 : .28) + (n > 2 && i % 2 ? 22 : 0); } else { const sz = e.boss ? Math.min(W * .55, 230) : Math.min(W / (n + .6), 120); e.size = sz; e.x = W * (i + 1) / (n + 1); e.y = H * (e.boss ? .29 : .32) + (n > 2 && i % 2 ? 36 : 0); } }); }
   // pixel arena + pixel sprites
   let ARENA = null;
@@ -667,7 +668,7 @@ const G = (() => {
     const bt = $('bt'); bt.innerHTML = `<button class="autoB" id="autoB">AUTO</button><div class="blog" id="blog"></div><div class="ebars" id="ebars"></div><div class="acts" id="acts"></div><div class="party" id="pcs"></div>`;
     $('autoB').onclick = () => { if (!B) return; B.auto = !B.auto; $('autoB').classList.toggle('on', B.auto); if (B.auto && B.waiting) B.waiting(null); };
     $('ebars').innerHTML = B.enemies.map((e, i) => `<div class="eb" id="eb${i}"><div>${e.name}</div><div class="bar"><i></i></div><div class="st"></div></div>`).join('');
-    B.enemies.forEach((e, i) => { const d = $('eb' + i); d.style.left = e.x + 'px'; d.style.top = barTop(e) + 'px'; d.style.pointerEvents = 'auto'; d.onclick = () => B.pick && B.pick(e); });
+    B.enemies.forEach((e, i) => { const d = $('eb' + i); d.style.left = e.x + 'px'; d.style.top = barTop(e) + 'px'; d.style.width = ebW(); d.style.pointerEvents = 'auto'; d.onclick = () => B.pick && B.pick(e); });
     cv.onclick = ev => { if (!B || !B.pick) return; const t = B.enemies.filter(e => e.hp > 0).sort((a, b) => Math.hypot(a.x - ev.clientX, a.y - ev.clientY) - Math.hypot(b.x - ev.clientX, b.y - ev.clientY))[0]; if (t && Math.hypot(t.x - ev.clientX, t.y - ev.clientY) < t.size) B.pick(t); };
     updParty();
   }
@@ -879,7 +880,7 @@ const G = (() => {
   // ---------- menus ----------
   $('menuBtn').onclick = () => { if (performance.now() - (ROOMS.level?.bigClosedAt || 0) < 450) return; AUDIO.sfx('select'); openMenu('gruppo'); };
   function openMenu(tab) {
-    const tabs = { mappa: 'Mappa', gruppo: 'Gruppo', legami: 'Legami', oggetti: 'Oggetti', codex: 'Codex', salva: 'Salva/Carica', opzioni: 'Opzioni' };
+    const tabs = { mappa: 'Mondo', gruppo: 'Gruppo', legami: 'Legami', oggetti: 'Oggetti', codex: 'Codex', salva: 'Salva/Carica', opzioni: 'Opzioni' };
     if (tab === 'mappa') { closeOverlay(); showWorld(S.ch, S.ch, false); return; }
     const body = { gruppo: menuParty, legami: menuBonds, oggetti: menuItems, codex: menuCodex, salva: menuSave, opzioni: menuOptions }[tab]();
     const o = overlay(`<div class="tabs">${Object.entries(tabs).map(([k, v]) => `<button data-t="${k}" class="${k === tab ? 'on' : ''}">${v}</button>`).join('')}</div>${body}<button class="btn" id="mx">Chiudi</button><button class="btn small" id="mtitle">Torna al titolo</button>`, true);
@@ -891,7 +892,7 @@ const G = (() => {
   function menuParty() {
     const h = Math.floor(S.time / 3600), m = Math.floor(S.time / 60) % 60;
     return `<h1>Gruppo</h1><div class="card"><div class="row"><span>Livello <b>${S.lv}</b></span><span>${S.money} Lumen</span><span>${h}h ${m}m</span></div><div class="bar xp"><i style="width:${100 * S.xp / xpNeed(S.lv)}%"></i></div><small>XP ${S.xp}/${xpNeed(S.lv)}</small></div>` +
-      S.party.map(id => { const s = stats(id); const act = S.active.includes(id); return `<div class="card"><div class="row"><b>${NAMES[id]}</b>${id === 'mira' ? '<small>capitana</small>' : `<button class="btn small" style="width:auto;padding:6px 12px;margin:0" data-act="${id}">${act ? 'In squadra ✓' : 'Riserva'}</button>`}</div><div class="bar"><i style="width:${100 * (S.hp[id] ?? s.hp) / s.hp}%"></i></div><small>Salute&nbsp;${S.hp[id] ?? s.hp}/${s.hp} · Etere&nbsp;${S.mp[id] ?? s.mp}/${s.mp} · Att&nbsp;${s.atk} · Dif&nbsp;${s.def} · Mag&nbsp;${s.mag} · Vel&nbsp;${s.spd}</small><br><small style="color:var(--dim)">${SKILLS[id].map(k => k.lv <= S.lv ? k.n : `🔒 ${k.n} (liv.${k.lv})`).join(' · ')}</small></div>`; }).join('') +
+      S.party.map(id => { const s = stats(id); const act = S.active.includes(id); return `<div class="card"><div class="row"><b>${NAMES[id]}</b>${id === 'mira' ? '<small>capitana</small>' : `<button class="btn small" style="width:auto;padding:6px 12px;margin:0" data-act="${id}">${act ? 'In squadra ✓' : 'In riserva · aggiungi'}</button>`}</div><div class="bar"><i style="width:${100 * (S.hp[id] ?? s.hp) / s.hp}%"></i></div><small>Salute&nbsp;${S.hp[id] ?? s.hp}/${s.hp} · Etere&nbsp;${S.mp[id] ?? s.mp}/${s.mp} · Att&nbsp;${s.atk} · Dif&nbsp;${s.def} · Mag&nbsp;${s.mag} · Vel&nbsp;${s.spd}</small><br><small style="color:var(--dim)">${SKILLS[id].map(k => k.lv <= S.lv ? k.n : `🔒 ${k.n} (liv.${k.lv})`).join(' · ')}</small></div>`; }).join('') +
       `<div class="small-note">Massimo 4 in squadra durante i combattimenti.</div>`;
   }
   const BIO = { kai: 'Rōnin di Akatsuki. Lingua tagliente, lama più tagliente.', otto: 'Meccanica geniale, ex-ingegnera dell\'Armata.', bram: 'Automa guardiano del Giardino dei Giganti.', nuvola: 'Bambina-spirito fatta di nube.', sable: 'Ladra elegante. Non fidarti. O forse sì.' };

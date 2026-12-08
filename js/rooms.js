@@ -11,8 +11,8 @@ const ROOMS = (() => {
   let SAFE = null;
   function safe() {
     if (SAFE) return SAFE; const d = document.createElement('div');
-    d.style.cssText = 'position:fixed;left:0;top:0;padding-left:env(safe-area-inset-left);padding-top:env(safe-area-inset-top);padding-right:env(safe-area-inset-right);visibility:hidden';
-    document.body.appendChild(d); const cs = getComputedStyle(d); SAFE = { l: parseFloat(cs.paddingLeft) || 0, t: parseFloat(cs.paddingTop) || 0, r: parseFloat(cs.paddingRight) || 0 }; d.remove(); return SAFE;
+    d.style.cssText = 'position:fixed;left:0;top:0;padding-left:env(safe-area-inset-left);padding-top:env(safe-area-inset-top);padding-right:env(safe-area-inset-right);padding-bottom:env(safe-area-inset-bottom);visibility:hidden';
+    document.body.appendChild(d); const cs = getComputedStyle(d); SAFE = { l: parseFloat(cs.paddingLeft) || 0, t: parseFloat(cs.paddingTop) || 0, r: parseFloat(cs.paddingRight) || 0, b: parseFloat(cs.paddingBottom) || 0 }; d.remove(); return SAFE;
   }
 
   // ---------------- build ----------------
@@ -310,7 +310,7 @@ const ROOMS = (() => {
         case 'lore': list.push({ y: py, f: () => b.drawImage(PIX.nodeSprite('lore', th, done ? 0 : Math.floor(t * 2) % 2), px - 20, py - 46) }); if (!done) lights.push({ x: px, y: py - 8, r: 26, col: '#c08aff' }); lbl.y = py - 22; break;
         case 'camp': shadows.push(() => MOD.shadowAt(b, PIX.nodeSprite('camp', th, 0), px - 20, py - 46, .25, 2)); list.push({ y: py, f: () => b.drawImage(MOD.volume(PIX.nodeSprite('camp', th, Math.floor(t * 9) % 3), .7), px - 20, py - 46) }); lights.push({ x: px, y: py - 6, r: 56 + Math.sin(t * 13) * 3 + Math.sin(t * 7) * 2, col: '#ff8a3a' }); lbl.y = py - 22; break;
         case 'shop': list.push({ y: py, f: () => { drawChar(PIX.charSprite('merchant', ART.LOOK.merchant, 0, 0), px, py - 7, 0); b.drawImage(PIX.nodeSprite('shop', th, 0), px - 20, py - 46); } }); lights.push({ x: px, y: py - 18, r: 40, col: '#ffcf7a' }); lbl.y = py - 34; break;
-        case 'side': { const npc = info.npcFor(n); const id = npc ? npc.id : 'villager'; const L = lookOf(id, npc && npc.def); const dx = me.x - px, dy = me.y - py; const dir = dist > 70 ? 0 : Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 2 : 3) : (dy > 0 ? 0 : 1); shadows.push(() => { const im = PIX.charSprite('npc_' + L._k, L, 0, 0); MOD.shadowAt(b, im, px - (im.width >> 1), py - im.height + 2, .3, 2); }); list.push({ y: py, f: () => { drawChar(PIX.charSprite('npc_' + L._k, L, dir === 3 ? 2 : dir, 0), px, py, dir); if (!done) b.drawImage(PIX.nodeSprite('bubble', th, 0), px - 20, py - 46 - 26 + Math.round(Math.sin(t * 5))); } }); lbl.y = py - 34; break; }
+        case 'side': { const npc = info.npcFor(n); const id = npc ? npc.id : 'villager'; const L = lookOf(id, npc && npc.def); const dx = me.x - px, dy = me.y - py; const dir = dist > 70 ? 0 : Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 2 : 3) : (dy > 0 ? 0 : 1); shadows.push(() => { const im = PIX.charSprite('npc_' + L._k, L, 0, 0); MOD.shadowAt(b, im, px - (im.width >> 1), py - im.height + 2, .3, 2); }); list.push({ y: py, f: () => { drawChar(PIX.charSprite('npc_' + L._k, L, dir === 3 ? 2 : dir, 0), px, py, dir); if (!done) b.drawImage(PIX.nodeSprite('bubble', th, 0), px - 20, py - 46 - 26 + Math.round(Math.sin(t * 5))); } }); if (!done) lights.push({ x: px, y: py - 12, r: 30, col: '#ffe6a0' }); /* chi ha qualcosa da dire si vede anche nelle stanze buie */ lbl.y = py - 34; break; }
         case 'battle': { const e = info.enemiesFor(n)[0] || { look: 'soldier', color: '#ff6a6a' }; const ex = px + Math.round(Math.sin(t * 1.3 + x) * 9); const dir = Math.cos(t * 1.3 + x) > 0 ? 2 : 3; list.push({ y: py, f: () => { const img = MOD.volume(PIX.enemySprite(e.look, e.color || '#ff6a6a', fr4), .8); if (dir === 3) { b.save(); b.translate(ex, 0); b.scale(-1, 1); b.fillStyle = 'rgba(0,0,0,.3)'; b.fillRect(-5, py - 1, 10, 2); b.drawImage(img, -(img.width / 2), py - (img.height - 2)); b.restore(); } else { b.fillStyle = 'rgba(0,0,0,.3)'; b.fillRect(ex - 5, py - 1, 10, 2); b.drawImage(img, ex - img.width / 2, py - (img.height - 2)); } } }); lights.push({ x: ex, y: py - 10, r: 22, col: '#ff4a3a' }); lbl.x = ex; lbl.y = py - 34; break; }
       }
       labels.push(lbl);
@@ -423,7 +423,7 @@ const ROOMS = (() => {
     if (!LV || LV.big) return false; info.vis = new Set(info.visible.map(n => n.id)); const n = nearNode(info); if (!n) return false;
     LV.path = []; LV.goal = { node: n, at: cur().pos[n.id] }; ping(n, cur()); return true;
   }
-  function actBtn() { const sf = safe(); const r = 30; return { x: LV.W - Math.max(sf.r, 0) - r - 22, y: LV.H - r - 22, r }; }
+  function actBtn() { const sf = safe(); const r = 30; return { x: LV.W - Math.max(sf.r, 0) - r - 22, y: LV.H - Math.max(sf.b || 0, 0) - r - 22, r }; }
   function drawControls(ctx, info, t) {
     if (LV.big) return;
     const st = LV.stick;
@@ -441,7 +441,7 @@ const ROOMS = (() => {
       ctx.fillStyle = '#ffd84a'; ctx.textAlign = 'center'; ctx.font = '700 12px Georgia'; ctx.fillText(VERB[n.type] || 'Vai', b0.x, b0.y + 4);
     }
     if (LV.hintT == null) { let used = false; try { used = !!localStorage.getItem('ra_stick'); } catch (e) { } LV.hintT = used ? 0 : 7; }
-    if (LV.hintT > 0) { LV.hintT -= 1 / 60; ctx.globalAlpha = Math.min(1, LV.hintT); const txt = 'Trascina il dito per muoverti · tocca un punto per andarci'; ctx.font = '600 12px Georgia'; ctx.textAlign = 'center'; const w = ctx.measureText(txt).width + 20; ctx.fillStyle = 'rgba(12,8,20,.78)'; ctx.fillRect(LV.W / 2 - w / 2, LV.H - 40, w, 24); ctx.fillStyle = '#f4ecdf'; ctx.fillText(txt, LV.W / 2, LV.H - 24); ctx.globalAlpha = 1; }
+    if (LV.hintT > 0 && !n) { LV.hintT -= 1 / 60; ctx.globalAlpha = Math.min(1, LV.hintT); const txt = 'Trascina il dito per muoverti · tocca un punto per andarci'; ctx.font = '600 12px Georgia'; ctx.textAlign = 'center'; const w = ctx.measureText(txt).width + 20; ctx.fillStyle = 'rgba(12,8,20,.78)'; ctx.fillRect(LV.W / 2 - w / 2, LV.H - 40, w, 24); ctx.fillStyle = '#f4ecdf'; ctx.fillText(txt, LV.W / 2, LV.H - 24); ctx.globalAlpha = 1; }
   }
   const inR = (x, y, r) => r && x >= r.x - 6 && x <= r.x + r.w + 6 && y >= r.y - 6 && y <= r.y + r.h + 16;
   function pointer(type, x, y, info) {
