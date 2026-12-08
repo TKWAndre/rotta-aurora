@@ -90,7 +90,7 @@ const G = (() => {
       { id: 'esecuzione', n: 'Esecuzione', mp: 14, t: 'enemy', lv: 12, d: 'x2, x4 se il nemico è sotto il 30%.', fx: { atk: 2, exec: 1 } },
     ],
   };
-  const ROLE = { brute: { hp: 1.15, atk: 1.1 }, fast: { hp: .8, spd: 1.5, atk: .92 }, caster: { hp: .85, mag: 1.25, def: .8 }, tank: { hp: 1.5, def: 1.5, atk: .85 }, boss: { hp: 6.5, atk: 1.15, def: 1.2, spd: 1.1, mag: 1.15 } };
+  const ROLE = { brute: { hp: 1.15, atk: 1.1 }, fast: { hp: .8, spd: 1.5, atk: .92 }, caster: { hp: .85, mag: 1.25, def: .8 }, tank: { hp: 1.5, def: 1.5, atk: .85 }, boss: { hp: 9, atk: 1.15, def: 1.2, spd: 1.1, mag: 1.15 } };
 
   // ---------- persistent state ----------
   const LS = { get(k, d) { try { const v = localStorage.getItem('ra_' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('ra_' + k, JSON.stringify(v)); return true; } catch (e) { return false; } } };
@@ -484,7 +484,7 @@ const G = (() => {
     const c = CH[id];
     if (!c) { overlay(`<h1>Continua...</h1><div class="card">Il capitolo <b>${id}</b> non è ancora disponibile in questa versione.</div><button class="btn" id="bk">Titolo</button>`); $('bk').onclick = () => { closeOverlay(); titleScreen(); }; return; }
     const prev = S.ch && S.ch !== id ? S.ch : id;
-    S.ch = id; S.node = null; S.mapAt = null; mapStale = true; R.portrait = null; show('tb', false);
+    S.ch = id; S.node = null; S.mapAt = null; mapStale = true; $('ch').innerHTML = ''; R.portrait = null; show('tb', false);
     // se l'app va in background durante viaggio e cartello, la ripresa riparte dalla scena iniziale del capitolo
     S.scene = c.start; S.snap = null; S.snap = clone(S); autosave();
     { const ck = LS.get('chk', {}); ck[id] = Object.assign(clone(S.snap), { savedAt: Date.now() }); LS.set('chk', ck); } // punto di partenza del capitolo, per «Scegli capitolo» dopo il finale
@@ -508,6 +508,7 @@ const G = (() => {
   }
   function visibleNodes() { const c = CH[S.ch]; return c.map.nodes.filter(n => cond(n.req)); }
   const isDone = n => !!S.done[S.ch + ':' + n.id] && !n.repeat;
+  let storyTemp = false; // «Riprova (modalità Storia)» vale solo per quello scontro
   let mapStale = true; // la mappa va ricostruita a ogni avvio/caricamento di capitolo (porte, casse e nemici ripartono)
   function openMap(atNode) {
     runId++; cancelDialog(); const c = CH[S.ch]; S.scene = null; S.node = null; S.snap = null;
@@ -521,7 +522,9 @@ const G = (() => {
   }
   function renderMapNodes() {
     const c = CH[S.ch];
-    const vis = visibleNodes(); const left = vis.filter(n => n.type === 'main' && !isDone(n));
+    const vis = visibleNodes(); let left = vis.filter(n => n.type === 'main' && !isDone(n));
+    // nessuna tappa principale aperta: l'obiettivo è il nodo che sblocca la prossima (es. il falò prima del trono)
+    if (!left.length) left = vis.filter(n => !isDone(n) && n.scene && c.map.nodes.some(m => m.type === 'main' && !isDone(m) && !vis.includes(m) && (m.req || '').includes('f.' + n.scene)));
     $('mapHead').innerHTML = `<h2>${c.title}</h2><div>Cap. ${c.num} · Liv. ${S.lv} · ${S.money} Lumen</div>${left.length ? `<div style="margin-top:6px;font-style:normal;color:var(--gold)">◆ Obiettivo: ${left[0].name}</div>` : ''}`;
     R.map = { nodes: vis };
   }
@@ -573,7 +576,7 @@ const G = (() => {
     const ng = 1 + S.ng * .15;
     return {
       maxhp: Math.round((22 + 13 * L) * (r.hp || 1) * easy * ng), atk: (7 + 2.6 * L) * (r.atk || 1) * easy * ng, def: (3 + 1.5 * L) * (r.def || 1),
-      mag: (7 + 2.6 * L) * (r.mag || 1) * easy * ng, spd: (7 + L) * (r.spd || 1), xp: Math.round((8 + 6 * L) * (def.role === 'boss' ? 6 : 1)), money: Math.round((5 + 3 * L) * (def.role === 'boss' ? 5 : 1))
+      mag: (7 + 2.6 * L) * (r.mag || 1) * easy * ng, spd: (7 + L) * (r.spd || 1), xp: Math.round((8 + 6 * L) * (def.role === 'boss' ? 6 : 1)), money: Math.round((4 + 2.2 * L) * (def.role === 'boss' ? 5 : 1))
     };
   }
   function battle(bid, canLose) {
@@ -735,7 +738,7 @@ const G = (() => {
     if (tgt.hp <= 0) return 0;
     if (tgt.ally && tgt.buf.protectBy) { const p = B.allies.find(a => a.id === 'bram' && a.hp > 0); if (p && p !== tgt) { tgt = p; power *= .6; } }
     const evade = (tgt.buf.evade ? .5 : 0) + (tgt.buf.counter ? .35 : 0) + (tgt.buf.shadowEv ? .6 : 0);
-    if ((!src.ally && src.st.blind && Math.random() < .5) || Math.random() < evade) { popAt(tgt, 'Mancato', '#ccc'); if (src.st.blind) delete src.st.blind; if (tgt.buf.counter && !src.ally) { setTimeout(() => { dealDmg(tgt, src, tgt.atk * 1.2); log(`${tgt.name} contrattacca!`); }, 250); } return 0; }
+    if ((!src.ally && src.st.blind && Math.random() < (src.boss ? .25 : .5)) || Math.random() < evade) { popAt(tgt, 'Mancato', '#ccc'); if (src.st.blind) delete src.st.blind; if (tgt.buf.counter && !src.ally) { setTimeout(() => { dealDmg(tgt, src, tgt.atk * 1.2); log(`${tgt.name} contrattacca!`); }, 250); } return 0; }
     let def = kind === 'mag' ? tgt.def * .3 : tgt.def * .5; if (tgt.buf.def) def *= 1.5;
     let d = power * 1.5 - def; if (src.buf && src.buf.atk && kind === 'atk') d *= 1.3;
     if (src.ally && src.id === 'mira' && S.flags.dark >= 8) d *= 1.2;
@@ -771,7 +774,7 @@ const G = (() => {
     if (['enemy', 'enemies', 'rand3'].includes(s.t)) { B.lungeT0 = R.t; await bw(b0, LUNGE_HIT * 1000); } else await bw(b0, 250); // affondo solo per le tecniche offensive
     const es = alive(B.enemies);
     const pw = fx.mag ? u.mag * fx.mag : u.atk * (fx.atk || 1); const kind = fx.mag ? 'mag' : 'atk';
-    if (s.t === 'enemy') { const t = a.t && a.t.hp > 0 ? a.t : pickRand(es); let p = pw; if (fx.exec && t.hp / t.maxhp < .3) p *= 2; dealDmg(u, t, p, kind, { crit: fx.crit }); if (fx.blind && Math.random() < fx.blind) t.st.blind = 1; if (fx.stun && Math.random() < fx.stun && !t.boss) t.st.stun = 1; if (fx.poison) t.st.poison = 3; if (fx.steal) { if (Math.random() < .6) { const m = 10 + S.lv * 4; S.money += m; popAt(t, `+${m} Lumen`, '#ffe066'); } else { const it = pickRand(['tonico', 'etere', 'tonico', 'bomba']); S.items[it] = (S.items[it] || 0) + 1; toast(`Rubato: ${ITEMS[it].name}`); } } }
+    if (s.t === 'enemy') { const t = a.t && a.t.hp > 0 ? a.t : pickRand(es); let p = pw; if (fx.exec && t.hp / t.maxhp < .3) p *= 2; dealDmg(u, t, p, kind, { crit: fx.crit }); if (fx.blind && Math.random() < fx.blind * (t.boss ? .5 : 1)) t.st.blind = 1; if (fx.stun && Math.random() < fx.stun && !t.boss) t.st.stun = 1; if (fx.poison) t.st.poison = 3; if (fx.steal) { if (Math.random() < .6) { const m = 10 + S.lv * 4; S.money += m; popAt(t, `+${m} Lumen`, '#ffe066'); } else { const it = pickRand(['tonico', 'etere', 'tonico', 'bomba']); S.items[it] = (S.items[it] || 0) + 1; toast(`Rubato: ${ITEMS[it].name}`); } } }
     else if (s.t === 'enemies') { R.shake = .4; es.forEach(t => dealDmg(u, t, pw, kind)); }
     else if (s.t === 'rand3') { for (let i = 0; i < 3; i++) { const t = pickRand(alive(B.enemies)); if (!t) break; dealDmg(u, t, pw, kind); await bw(b0, 220); } }
     else if (s.t === 'ally' && fx.heal) healU(a.t, u.mag * fx.heal + 10, u);
@@ -826,12 +829,14 @@ const G = (() => {
     if (B !== b) return;
     if (win) {
       AUDIO.sfx('victory');
-      const xp = b.enemies.reduce((a, e) => a + e.xp, 0), money = b.enemies.reduce((a, e) => a + e.money, 0);
+      if (storyTemp) { storyTemp = false; S.diff = 'normal'; setTimeout(() => toast('Di nuovo in modalità Normale (cambiabile in Opzioni)'), 600); }
+      S.won = S.won || {}; const reps = S.won[b.bid] || 0; S.won[b.bid] = reps + 1; // le ronde ripetibili rendono poco dopo la prima vittoria
+      const xp = b.enemies.reduce((a, e) => a + e.xp, 0), money = Math.round(b.enemies.reduce((a, e) => a + e.money, 0) * (reps ? .3 : 1));
       const bonus = b.enemies[0] && b.enemies[0].lv > S.lv ? 1.4 : 1;
       // persist hp/mp
       b.allies.forEach(a => { S.hp[a.id] = Math.max(1, Math.round(a.hp + (S.diff === 'story' ? a.maxhp : a.maxhp * .25))); S.mp[a.id] = Math.round(Math.min(a.maxmp, a.mp + a.maxmp * .25)); if (S.hp[a.id] > a.maxhp) S.hp[a.id] = a.maxhp; });
       S.money += money; const lv0 = S.lv, xp0 = 100 * S.xp / xpNeed(S.lv); gainXp(Math.round(xp * bonus));
-      let drop = ''; if (Math.random() < .35) { const it = pickRand(['tonico', 'tonico', 'etere', 'bomba', 'fenice']); S.items[it] = (S.items[it] || 0) + 1; drop = `<br>Trovato: <b>${ITEMS[it].name}</b>`; }
+      let drop = ''; if (Math.random() < (reps ? .1 : .3)) { const it = pickRand(['tonico', 'tonico', 'etere', 'bomba', 'fenice']); S.items[it] = (S.items[it] || 0) + 1; drop = `<br>Trovato: <b>${ITEMS[it].name}</b>`; }
       if (S.lv > lv0) AUDIO.sfx('levelup');
       const o = overlay(`<div class="vict endbox"><h1>Vittoria!</h1><div class="card" style="text-align:center">+${Math.round(xp * bonus)} XP · +${money} Lumen${drop}${S.lv > lv0 ? `<br><b style="font-size:20px">✦ Livello ${S.lv}! ✦</b>` : ''}<div class="bar xp" style="margin-top:10px"><i id="vxp" style="width:${S.lv > lv0 ? 0 : xp0}%"></i></div></div><button class="btn" id="vk">Continua</button></div>`);
       o.style.background = 'rgba(4,3,12,.6)'; setTimeout(() => { const x = $('vxp'); if (x) { x.style.transition = 'width .7s cubic-bezier(.2,.8,.2,1)'; x.style.width = (100 * S.xp / xpNeed(S.lv)) + '%'; } }, 380);
@@ -840,8 +845,8 @@ const G = (() => {
     } else {
       const o = overlay(`<div class="defeat endbox"><h1>Sconfitta</h1><div class="card">La notte si richiude su di voi... ma il viaggio non è finito.</div><button class="btn" id="rt">Riprova</button><button class="btn small" id="rte">Riprova (modalità Storia)</button>${b.canLose ? '<button class="btn small" id="rtx">Ritirati</button>' : ''}</div>`);
       const retry = () => { closeOverlay(); S.hp = b.pre.hp; S.mp = b.pre.mp; S.items = b.pre.items; B = null; battle(b.bid, b.canLose).then(b.resolve); };
-      $('rt').onclick = retry; $('rte').onclick = () => { S.diff = 'story'; toast('Modalità Storia attiva (cambiabile in Opzioni)'); retry(); };
-      if (b.canLose) $('rtx').onclick = () => { closeOverlay(); S.hp = b.pre.hp; S.mp = b.pre.mp; S.party.forEach(id => { if (!(S.hp[id] > 0)) S.hp[id] = 1; }); B = null; cv.onclick = null; AUDIO.play(b.prevMusic); b.resolve('lose'); };
+      $('rt').onclick = retry; $('rte').onclick = () => { if (S.diff !== 'story') storyTemp = true; S.diff = 'story'; toast('Modalità Storia per questo scontro'); retry(); };
+      if (b.canLose) $('rtx').onclick = async () => { if (!(await ask('Ritirarti? La storia proseguirà da questa sconfitta, e può cambiare il finale.'))) return; closeOverlay(); S.hp = b.pre.hp; S.mp = b.pre.mp; S.party.forEach(id => { if (!(S.hp[id] > 0)) S.hp[id] = 1; }); B = null; cv.onclick = null; AUDIO.play(b.prevMusic); b.resolve('lose'); };
     }
   }
 
@@ -861,7 +866,7 @@ const G = (() => {
   }
 
   // ---------- menus ----------
-  $('menuBtn').onclick = () => { AUDIO.sfx('select'); openMenu('gruppo'); };
+  $('menuBtn').onclick = () => { if (performance.now() - (ROOMS.level?.bigClosedAt || 0) < 450) return; AUDIO.sfx('select'); openMenu('gruppo'); };
   function openMenu(tab) {
     const tabs = { mappa: 'Mappa', gruppo: 'Gruppo', legami: 'Legami', oggetti: 'Oggetti', codex: 'Codex', salva: 'Salva/Carica', opzioni: 'Opzioni' };
     if (tab === 'mappa') { closeOverlay(); showWorld(S.ch, S.ch, false); return; }
