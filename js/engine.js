@@ -165,8 +165,8 @@ const G = (() => {
       if (R.pShown && R.pAlpha > .01) { const k = EZ.outC(Math.min(1, R.pAlpha)); ART.drawPortrait(ctx, R.pShown.id, R.pShown.mood, px0, py0 + (1 - k) * 16, sc, R.t, R.pAlpha, NPCS[R.pShown.id]); }
       if (p) R.pShown = p;
     }
-    if (R.mode === 'cine' && R.cineTex) R.pxN = 0; // il prossimo passaggio retrò va ricalcolato da zero, non riusato
-    else if (R.mode !== 'map' && R.mode !== 'battle') pixelate(false); // in cinematica il passaggio retrò si ricalcola a fotogrammi alterni
+    const cr = R.mode === 'cine' ? 'pixelated' : ''; if (cv.style.imageRendering !== cr) cv.style.imageRendering = cr; // su iPhone a 3x l'ingrandimento del canvas resta netto in cinematica
+    if (!(R.mode === 'cine' && R.cineTex) && R.mode !== 'map' && R.mode !== 'battle') pixelate(false); // passaggio retrò a ogni fotogramma (le illustrazioni delle cinematiche sono già pixelate)
     if (R.mode === 'world' && WORLD.drawWorldLabels) WORLD.drawWorldLabels(ctx, W, H);
     // popups
     for (let i = R.pops.length - 1; i >= 0; i--) {
@@ -452,7 +452,7 @@ const G = (() => {
       const G = CS.grid, T = G.T, ox = ((G.x % T) + T) % T, oy = ((G.y % T) + T) % T, pw = Math.ceil(W / T) + 2, ph = Math.ceil(H / T) + 2, sm = ACT.s;
       if (sm.width !== pw || sm.height !== ph) { sm.width = pw; sm.height = ph; } const sg = sm.getContext('2d', { willReadFrequently: true });
       sg.setTransform(1, 0, 0, 1, 0, 0); sg.clearRect(0, 0, pw, ph); sg.imageSmoothingEnabled = true; sg.setTransform(1 / T, 0, 0, 1 / T, 1 - ox / T, 1 - oy / T); sg.drawImage(ACT, 0, 0, W, H); sg.setTransform(1, 0, 0, 1, 0, 0);
-      const hasA = s.actors && s.actors.length, d = sg.getImageData(0, 0, pw, ph), a = d.data; for (let i = 3; i < a.length; i += 4) a[i] = hasA ? (a[i] < 110 ? 0 : 255) : Math.round(a[i] / 85) * 85; sg.putImageData(d, 0, 0); if (hasA) quantize(sg, pw, ph, true);
+      const hasA = s.actors && s.actors.length, d = sg.getImageData(0, 0, pw, ph), a = d.data; for (let i = 3; i < a.length; i += 4) a[i] = hasA ? (a[i] < 110 ? 0 : 255) : Math.ceil(a[i] / 85) * 85; sg.putImageData(d, 0, 0); if (hasA) quantize(sg, pw, ph, true);
       ctx.save(); ctx.setTransform(DPR * T, 0, 0, DPR * T, DPR * (ox - T), DPR * (oy - T)); ctx.imageSmoothingEnabled = false; if (!hasA) ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(sm, 0, 0); ctx.restore();
     }
     // fade at shot start/end
