@@ -90,7 +90,7 @@ const G = (() => {
       { id: 'esecuzione', n: 'Esecuzione', mp: 14, t: 'enemy', lv: 12, d: 'x2, x4 se il nemico è sotto il 30%.', fx: { atk: 2, exec: 1 } },
     ],
   };
-  const ROLE = { brute: { hp: 1.15, atk: 1.1 }, fast: { hp: .8, spd: 1.5, atk: .92 }, caster: { hp: .85, mag: 1.25, def: .8 }, tank: { hp: 1.5, def: 1.5, atk: .85 }, boss: { hp: 9, atk: 1.15, def: 1.2, spd: 1.1, mag: 1.15 } };
+  const ROLE = { brute: { hp: 1.15, atk: 1.1 }, fast: { hp: .8, spd: 1.5, atk: .92 }, caster: { hp: .85, mag: 1.25, def: .8 }, tank: { hp: 1.5, def: 1.5, atk: .85 }, boss: { hp: 1, atk: 1.15, def: 1.2, spd: 1.1, mag: 1.15 } };
 
   // ---------- persistent state ----------
   const LS = { get(k, d) { try { const v = localStorage.getItem('ra_' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('ra_' + k, JSON.stringify(v)); return true; } catch (e) { return false; } } };
@@ -225,7 +225,7 @@ const G = (() => {
   async function loadState(d) {
     runId++; B = null; cv.onclick = null; $('bt').innerHTML = '';
     S = Object.assign(fresh(), clone(d)); if (!CH[S.ch]) { S.ch = 'c1'; S.scene = null; } if (S.scene && !SCENES[S.scene]) S.scene = null; // salvataggi vecchi o incompleti
-    if (!S.scene && CH[S.ch].start && !Object.keys(S.done || {}).some(k => k.startsWith(S.ch + ':'))) S.scene = CH[S.ch].start; // autosalvataggio fatto durante l'intro
+    if (!S.scene && CH[S.ch].start && S.introOf !== S.ch && !Object.keys(S.done || {}).some(k => k.startsWith(S.ch + ':'))) S.scene = CH[S.ch].start; // autosalvataggio fatto durante l'intro
     if (S.scene && CH[S.ch].music) AUDIO.play(CH[S.ch].music);
     closeOverlay(); if (S.bg) setBg(S.bg); mapStale = true;
     if (S.scene) runScene(S.scene, S.node); else openMap();
@@ -310,10 +310,13 @@ const G = (() => {
     const steps = SCENES[id];
     if (!steps) { console.error('scena mancante', id); toast('Scena mancante: ' + id); return openMap(); }
     R.mode = 'scene'; setTop(); show('map', false); $('map').innerHTML = ''; $('mapHead').innerHTML = ''; $('bt').innerHTML = '';
+    if (S.sceneWin && S.sceneWin.id !== id) delete S.sceneWin;
+    if (ROOMS.level && ROOMS.level.ch === CH[S.ch]) S.seenRooms = { ch: S.ch, k: [...ROOMS.level.seen] };
     S.scene = id; S.node = node; S.snap = null; S.snap = clone(S); autosave();
     let res;
     try { res = await exec(steps, id, ''); } catch (e) { if (e === 'abort') return; throw e; }
     if (my !== runId) return;
+    delete S.sceneWin;
     R.portrait = null; show('tb', false); $('ch').innerHTML = '';
     if (res && res.go) return runScene(res.go, node);
     if (res && res.next) return startChapter(res.next);
@@ -345,7 +348,13 @@ const G = (() => {
       if (s.heal) healAll();
       if (s.battle) {
         show('tb', false); R.portrait = null;
-        const r = await battle(s.battle, !!s.lose);
+        // scontro già vinto in questa scena prima di chiudere l'app: non si rigioca
+        const sw = S.sceneWin && S.sceneWin.id === sid ? S.sceneWin.b : [];
+        let r = 'win';
+        if (!sw.includes(s.battle)) {
+          r = await battle(s.battle, !!s.lose);
+          if (r === 'win' && S.snap) { S.sceneWin = { id: sid, b: sw.concat(s.battle) }; Object.assign(S.snap, clone({ lv: S.lv, xp: S.xp, money: S.money, items: S.items, hp: S.hp, mp: S.mp, won: S.won, sceneWin: S.sceneWin })); autosave(); }
+        }
         R.mode = 'scene'; setTop(); $('bt').innerHTML = '';
         if (r === 'lose' && s.lose) return { go: s.lose };
       }
@@ -484,7 +493,7 @@ const G = (() => {
     const c = CH[id];
     if (!c) { overlay(`<h1>Continua...</h1><div class="card">Il capitolo <b>${id}</b> non è ancora disponibile in questa versione.</div><button class="btn" id="bk">Titolo</button>`); $('bk').onclick = () => { closeOverlay(); titleScreen(); }; return; }
     const prev = S.ch && S.ch !== id ? S.ch : id;
-    S.ch = id; S.node = null; S.mapAt = null; mapStale = true; $('ch').innerHTML = ''; R.portrait = null; show('tb', false);
+    S.ch = id; S.node = null; S.mapAt = null; mapStale = true; $('ch').innerHTML = ''; if (prev !== id) healAll(); // nuovo capitolo: si riparte in forze R.portrait = null; show('tb', false);
     // se l'app va in background durante viaggio e cartello, la ripresa riparte dalla scena iniziale del capitolo
     S.scene = c.start; S.snap = null; S.snap = clone(S); autosave();
     { const ck = LS.get('chk', {}); ck[id] = Object.assign(clone(S.snap), { savedAt: Date.now() }); LS.set('chk', ck); } // punto di partenza del capitolo, per «Scegli capitolo» dopo il finale
@@ -515,8 +524,10 @@ const G = (() => {
     R.mode = 'map'; R.portrait = null; R.pShown = null; show('tb', false); $('ch').innerHTML = ''; $('bt').innerHTML = '';
     setBg(c.map.bg); AUDIO.play(c.music || 'title'); AUDIO.sfx('map'); R.fadeTarget = 0;
     const L0 = ROOMS.level, fresh = mapStale || !L0 || L0.ch !== c || L0.W !== W || L0.H !== H; mapStale = false;
-    if (fresh) ROOMS.build(c, W, H);
+    if (fresh) { ROOMS.build(c, W, H); if (S.seenRooms && S.seenRooms.ch === S.ch) S.seenRooms.k.forEach(k => ROOMS.level.seen.add(k)); }
+    S.seenRooms = { ch: S.ch, k: [...ROOMS.level.seen] }; // stanze esplorate, ricordate anche dopo la riapertura
     if (atNode) S.mapAt = atNode;
+    S.introOf = S.ch; // l'introduzione del capitolo è finita: «Continua» non la ripropone
     if (S.mapAt || fresh) ROOMS.placeAt(S.mapAt || c.map.nodes.filter(n => cond(n.req)).sort((a, b) => b.y - a.y)[0]?.id);
     autosave(); setTop(); renderMapNodes();
   }
@@ -575,7 +586,7 @@ const G = (() => {
     const L = def.lv, r = ROLE[def.role] || {}; const easy = S.diff === 'story' ? .65 : 1;
     const ng = 1 + S.ng * .15;
     return {
-      maxhp: Math.round((22 + 13 * L) * (r.hp || 1) * easy * ng), atk: (7 + 2.6 * L) * (r.atk || 1) * easy * ng, def: (3 + 1.5 * L) * (r.def || 1),
+      maxhp: Math.round((22 + 13 * L) * (def.role === 'boss' ? Math.min(11, 3.4 + .36 * L) : (r.hp || 1)) * easy * ng) /* boss: più leggeri all'inizio (cap.1 ×4.5), più resistenti in fondo (cap.9 ×10.6) */, atk: (7 + 2.6 * L) * (r.atk || 1) * easy * ng, def: (3 + 1.5 * L) * (r.def || 1),
       mag: (7 + 2.6 * L) * (r.mag || 1) * easy * ng, spd: (7 + L) * (r.spd || 1), xp: Math.round((8 + 6 * L) * (def.role === 'boss' ? 6 : 1)), money: Math.round((4 + 2.2 * L) * (def.role === 'boss' ? 5 : 1))
     };
   }

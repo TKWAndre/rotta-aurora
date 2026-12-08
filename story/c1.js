@@ -92,7 +92,7 @@ G.chapter({
     c1_officina: [
       { bg: 'skyship_cabin', music: 'lutece' },
       { sfx: 'door' },
-      "L'officina di Élise odora di olio, carta vecchia e tè alla bergamotto. Ogni superficie è coperta di mappe, ingranaggi e appunti.",
+      "L'officina di Élise odora di olio, carta vecchia e tè al bergamotto. Ogni superficie è coperta di mappe, ingranaggi e appunti.",
       "@mira:sad Ciao, nonna.",
       "Sul tavolo da lavoro, sotto una lente d'ingrandimento, c'è una busta con il tuo nome. La calligrafia è inconfondibile: tutta riccioli e fretta.",
       { choice: [
@@ -433,7 +433,8 @@ G.chapter({
       { fx: 'shake' },
       "Una nuvola di fumo nero si alza dalla sala macchine. La Libellula perde quota, ma l'oscurità delle nubi basse vi nasconde agli inseguitori.",
       "@mira Ci serve un meccanico. Uno bravo. Uno che non faccia domande.",
-      "Consulti la carta della nonna. Due giorni di volo verso Est, c'è un'isola segnata con un teschio e una chiave inglese.",
+      { if: 'f.saved_pip', then: ["La carta della nonna è rimasta tra le fiamme, ma la ricordi a memoria. Due giorni di volo verso Est, c'è un'isola segnata con un teschio e una chiave inglese."], else: [
+        "Consulti la carta della nonna. Due giorni di volo verso Est, c'è un'isola segnata con un teschio e una chiave inglese."] },
       "@mira «Le Officine di Ruggine. Ci trovi tutto, tranne l'onestà.»",
       "@kai:happy Mi piace già.",
       { cine: 'c1_decollo' },

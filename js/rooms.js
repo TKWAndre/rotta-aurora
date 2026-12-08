@@ -494,7 +494,7 @@ const ROOMS = (() => {
       ctx.fillStyle = isCur ? '#3a2e4e' : !op ? '#16121e' : seen ? '#2a2238' : '#1d1828'; ctx.fillRect(x, y, L.cw, L.ch);
       ctx.strokeStyle = isCur ? '#ffe6a0' : rm.k === objK ? `rgba(255,216,74,${.55 + .45 * Math.sin(t * 5)})` : 'rgba(255,230,160,.18)'; ctx.lineWidth = isCur || rm.k === objK ? 2 : 1; ctx.strokeRect(x + .5, y + .5, L.cw - 1, L.ch - 1);
       ctx.textAlign = 'left';
-      if (!op) { ctx.fillStyle = 'rgba(244,236,223,.35)'; ctx.font = '600 12px Georgia'; ctx.textAlign = 'center'; ctx.fillText('🔒 Non ancora raggiungibile', x + L.cw / 2, y + L.ch / 2 + 4); return; }
+      if (!op) { ctx.fillStyle = 'rgba(244,236,223,.35)'; ctx.font = '600 12px Georgia'; ctx.textAlign = 'center'; const lt = ctx.measureText('🔒 Non ancora raggiungibile').width < L.cw - 8 ? '🔒 Non ancora raggiungibile' : '🔒'; ctx.fillText(lt, x + L.cw / 2, y + L.ch / 2 + 4); return; }
       if (!known) { ctx.fillStyle = 'rgba(244,236,223,.35)'; ctx.font = '600 20px Georgia'; ctx.textAlign = 'center'; ctx.fillText('?', x + L.cw / 2, y + L.ch / 2 + 7); return; }
       const ns = rm.nodes.filter(n => info.vis.has(n.id)).sort((a, c) => (a.type === 'main' ? -1 : 0) - (c.type === 'main' ? -1 : 0));
       const lh = Math.min(17, (L.ch - 14) / Math.max(1, ns.length)); ctx.font = `600 ${Math.min(12, lh - 3)}px Georgia`;
