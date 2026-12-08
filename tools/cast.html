@@ -1,0 +1,32 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Cast</title>
+<style>body{background:#1a1626;color:#ddd;font:11px sans-serif;margin:8px}canvas{image-rendering:pixelated}.c{display:inline-block;text-align:center;margin:4px;vertical-align:top;width:132px}</style></head>
+<body><div id="o"></div>
+<script src="../js/art.js"></script><script src="../js/world.js"></script><script src="../js/pixel.js"></script><script src="../js/sprites.js"></script>
+<script>window.G = { chapter: c => (window.CHAPTERS = window.CHAPTERS || []).push(c) };</script>
+<script src="../story/c1.js"></script><script src="../story/c2.js"></script><script src="../story/c3.js"></script><script src="../story/c4.js"></script><script src="../story/c5.js"></script><script src="../story/c6.js"></script><script src="../story/c7.js"></script><script src="../story/c8.js"></script><script src="../story/c9.js"></script>
+<script>
+// scheda di controllo del cast: sprite (fronte, lato, retro) e ritratto di ogni personaggio
+const NP = {}; (window.CHAPTERS || []).forEach(c => Object.assign(NP, c.npcs || {}));
+if (!Object.keys(NP).length) for (const k in window) if (/^C[1-9]$/.test(k) && window[k].npcs) Object.assign(NP, window[k].npcs);
+ART.setNpcs(NP);
+let CHN = 'c1'; ART.setChapter(() => CHN);
+const list = (new URLSearchParams(location.search).get('ids') || '').split(',').filter(Boolean);
+const ids = list.length ? list : ['mira','kai','otto','bram','nuvola','sable','elise','pip','grinza@c1','grinza@c4','grinza@c8','malachar@c6','malachar@c9','vedova@c5','vedova@c9','raiden','hanzo', ...Object.keys(NP)];
+const o = document.getElementById('o');
+ids.forEach(spec => {
+  const [id, ch] = spec.split('@'); CHN = ch || 'c5';
+  const L = ART.look(id);
+  const d = document.createElement('div'); d.className = 'c';
+  const cv = document.createElement('canvas'); cv.width = 132; cv.height = 64; const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
+  [0, 2, 1].forEach((dir, i) => { const im = PIX.charSprite('t_' + L._k, L, dir, 0); g.drawImage(im, i * 44 + (44 - im.width * 1.4) / 2, 64 - im.height * 1.4, im.width * 1.4, im.height * 1.4); });
+  const pc = document.createElement('canvas'); pc.width = 132; pc.height = 150; const pg = pc.getContext('2d');
+  pg.fillStyle = '#0c0a14'; pg.fillRect(0, 0, 132, 150);
+  ART.drawPortrait(pg, id, 'neutral', 66, 150, .38, 1, 1, NP[id]);
+  d.append(cv, document.createElement('br'), pc, document.createElement('br'), (NP[id]?.name || id) + (ch ? ' ' + ch : ''));
+  o.append(d);
+});
+const en = document.createElement('div'); en.innerHTML = '<h3>Nemici</h3>'; o.append(en);
+['@martello','@sagara','@juro','boss_admiral','boss_glass','boss_shogun','moth','spark','beast','drone'].forEach(lk => { CHN = 'c6'; const cv = document.createElement('canvas'); cv.width = 80; cv.height = 90; const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; const im = PIX.enemySprite(lk, '#c9a2ff', 0); g.drawImage(im, (80 - im.width * 2) / 2, 90 - im.height * 2, im.width * 2, im.height * 2); en.append(cv); });
+document.title = 'ok';
+</script></body></html>

@@ -321,7 +321,7 @@ const WORLD = (() => {
     WM = { W, H, sea, from: ISLES.findIndex(i => i.id === fromId), to: ISLES.findIndex(i => i.id === toId), t0: null };
     if (WM.from < 0) WM.from = WM.to;
   }
-  function islePos(i, W, H) { const s = ISLES[i]; if (W > H) return [70 + (1 - s.y) / .82 * (W - 160), 90 + (s.x - .18) / .56 * (H - 190)]; return [s.x * W, 90 + s.y * (H - 170)]; }
+  function islePos(i, W, H) { const s = ISLES[i]; if (W > H) { if (WM && WM.sal == null) { const cs = getComputedStyle(document.documentElement); WM.sal = parseFloat(cs.getPropertyValue('--sal')) || 0; WM.sar = parseFloat(cs.getPropertyValue('--sar')) || 0; } const sl = WM?.sal || 0, sr = WM?.sar || 0; return [Math.min(W - 60 - sr, Math.max(60 + sl, 70 + sl + (1 - s.y) / .82 * (W - 220 - sl - sr))), 90 + (s.x - .18) / .56 * (H - 190)]; } return [s.x * W, 90 + s.y * (H - 170)]; }
   function drawWorldMap(ctx, t, W, H) {
     if (!WM) return 0; if (WM.t0 == null) WM.t0 = t; const k = Math.min(1, (t - WM.t0) / 3);
     const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#2a1a3a'); g.addColorStop(.3, '#0e1236'); g.addColorStop(1, '#060818'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
@@ -341,17 +341,29 @@ const WORLD = (() => {
       ctx.fillStyle = shadeHex(s.c, -.55); blob(ctx, x, y + 2, 34, 11, i * 31 + 7, .2, 18); ctx.fill();
       const r = rngOf(i * 99); for (let k2 = 0; k2 < 5; k2++) { const hx = x - 22 + r() * 40; ctx.fillStyle = '#0c0818'; ctx.fillRect(hx, y - 10 - r() * 10, 5 + r() * 6, 10 + r() * 8); glow(ctx, hx + 3, y - 6, 8, s.c, .5); }
       ctx.restore();
-      ctx.font = `${cur ? '600 ' : ''}12px Georgia`; ctx.textAlign = 'center'; ctx.fillStyle = reached ? (cur ? '#ffe3a3' : '#d8cfe8') : '#6a6480';
-      ctx.fillText(reached ? s.n : '???', x, y + 44);
     });
     // ship
     const ease = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
     const [ax, ay] = islePos(WM.from, W, H), [bx, by] = islePos(WM.to, W, H);
     const sx = ax + (bx - ax) * ease, sy = ay + (by - ay) * ease - 26 - Math.sin(ease * Math.PI) * 30 + Math.sin(t * 2) * 3;
     ship(ctx, sx, sy, bx >= ax ? 1 : -1, t);
-    ctx.font = '600 20px Georgia'; ctx.fillStyle = '#ffe3a3'; ctx.textAlign = 'center'; ctx.fillText("Rotta d'Aurora", W / 2, 46);
-    ctx.font = 'italic 12px Georgia'; ctx.fillStyle = '#a9a3b8'; ctx.fillText(W > H ? 'Ovest  →  Est' : 'Ovest (in basso)  →  Est (in alto)', W / 2, 64);
     return k;
+  }
+  // testi della mappa del viaggio: disegnati dopo il passaggio retrò, così restano nitidi
+  const SERIF = '"Iowan Old Style",Palatino,Georgia,serif';
+  function drawWorldLabels(ctx, W, H) {
+    if (!WM) return;
+    ctx.save(); ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(0,0,0,.85)';
+    ISLES.forEach((s, i) => {
+      const [x, y] = islePos(i, W, H), reached = i <= WM.to, cur = i === WM.to;
+      ctx.font = `${cur ? '600 ' : ''}13px ${SERIF}`; ctx.lineWidth = 3; const tx = reached ? s.n : '???';
+      ctx.strokeText(tx, x, y + 44); ctx.fillStyle = reached ? (cur ? '#ffe3a3' : '#e2dbef') : '#8a84a0'; ctx.fillText(tx, x, y + 44);
+    });
+    if (WM.sat == null) WM.sat = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat')) || 0;
+    const top = (W > H ? 30 : 46) + WM.sat;
+    ctx.font = `600 20px ${SERIF}`; ctx.lineWidth = 4; ctx.strokeText("Rotta d'Aurora", W / 2, top); ctx.fillStyle = '#ffe3a3'; ctx.fillText("Rotta d'Aurora", W / 2, top);
+    ctx.font = `italic 12.5px ${SERIF}`; ctx.lineWidth = 3; const sub = W > H ? 'Ovest  →  Est' : 'Ovest (in basso)  →  Est (in alto)'; ctx.strokeText(sub, W / 2, top + 18); ctx.fillStyle = '#c9c2d8'; ctx.fillText(sub, W / 2, top + 18);
+    ctx.restore();
   }
   function ship(ctx, x, y, f, t) {
     ctx.save(); ctx.translate(x, y); ctx.scale(f, 1);
@@ -365,5 +377,5 @@ const WORLD = (() => {
     ctx.restore();
   }
 
-  return { walker, buildLevel, placeAt, update, walkTo, draw, hit, get level() { return LV; }, worldMapStart, drawWorldMap, cloudTexture, drawGrain, blob, ISLES, ship, clearWorld() { WM = null; } };
+  return { walker, buildLevel, placeAt, update, walkTo, draw, hit, get level() { return LV; }, worldMapStart, drawWorldMap, drawWorldLabels, cloudTexture, drawGrain, blob, ISLES, ship, clearWorld() { WM = null; } };
 })();

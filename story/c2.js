@@ -40,7 +40,7 @@ G.chapter({
     c2_ratto: { name:'Ratto di Ferraglia', lv:3, role:'fast', look:'beast', color:'#a07a5a', skills:['strike','poison'] },
     c2_rottame: { name:'Rottame Senziente', lv:5, role:'tank', look:'golem', color:'#9a6b3f', skills:['strike','guard','heavy'] },
     c2_campione: { name:'Martello il Campione', lv:6, role:'brute', look:'@martello', color:'#6f7682', skills:['heavy','charge','strike'] },
-    c2_grinza: { name:'Capitano Grinza sulla Gru', lv:6, role:'boss', look:'boss_crane', color:'#e0a040', skills:['heavy','sweep','charge','guard'] },
+    c2_grinza: { name:'Capitano Grinza sulla Gru', lv:5, role:'boss', look:'boss_crane', color:'#e0a040', skills:['heavy','sweep','charge','guard'] },
   },
   battles: {
     c2_patrol: { enemies:['c2_soldato','c2_drone','c2_soldato'], bg:'rustworks' },

@@ -451,7 +451,7 @@ G.chapter({
           "@naufraga:sad Non so come ripagarvi.",
           "@mira Raccontate a tutti che la Notte non è uguale per tutti. Che c'è chi tiene accese le luci anche per chi non ha un numero alto.",
         ]},
-        {t:'Prendere la loro mappa delle correnti in cambio di un po\' di cibo.', add:{dark:1}, aff:{nuvola:-1, bram:-1}, then:[
+        {t:'Prendere la loro mappa delle correnti in cambio di un po\' di cibo.', aff:{nuvola:-1, bram:-1}, then:[
           "@mira Avete una mappa delle correnti di sud? Ce la date, e vi lasciamo provviste per una settimana.",
           "@naufraga:hurt ...È l'unica cosa che ci resta per orientarci. Ma... va bene. Le provviste servono di più.",
           "Lisette consegna la mappa con mani che non vogliono lasciarla andare.",

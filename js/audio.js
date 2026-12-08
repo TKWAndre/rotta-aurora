@@ -24,7 +24,7 @@ const AUDIO = (() => {
   };
   const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
   function init() {
-    if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
+    if (ac) { if (ac.state !== 'running' && ac.state !== 'closed') ac.resume().catch(() => { }); return; }
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     ac = new AC();
     master = ac.createDynamicsCompressor(); master.threshold.value = -14; master.ratio.value = 4; master.connect(ac.destination);

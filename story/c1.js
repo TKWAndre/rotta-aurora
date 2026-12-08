@@ -194,7 +194,7 @@ G.chapter({
       "@grinza[Voce all'altoparlante] Cerchiamo un oggetto rubato all'Armata. Una bussola d'ottone. Chi la consegna riceverà mille Lumen. Chi la nasconde...",
       "@grinza[Voce all'altoparlante] ...beh. Non riceverà mille Lumen.",
       { lore: 'c1_armata' },
-      "@mira:surprised Rubata all'Armata? La nonna l'ha trovata in un relitto quarant'anni fa!",
+      "@mira:surprised Rubata all'Armata? Quella bussola era della nonna da prima che io nascessi!",
       "@mira:serious «Non fidarti delle divise». D'accordo, nonna. Ricevuto.",
       { sfx: 'step' },
       "Un drone a vapore si alza dal camino accanto. Il suo occhio di vetro ti mette a fuoco.",
@@ -202,6 +202,7 @@ G.chapter({
       "@mira:angry Oh, no. No no no.",
       "Non hai armi. Hai una lanterna da lampionaio, una bussola che brilla e la rabbia di una giornata pessima.",
       "@mira:serious La lanterna. Se concentro l'etere nella lente...",
+      "(Tocca «Attacca» e poi il nemico. Le «Tecniche» consumano Etere. «Difendi» dimezza i danni e ricarica un po' d'Etere: usalo quando un nemico mostra ⚠ CARICA.)",
       { battle: 'c1_tutorial' },
       { music: 'tension' },
       "Il drone precipita in una pioggia di scintille. Ma ne arrivano altri. E stivali sulle scale antincendio.",
@@ -279,7 +280,7 @@ G.chapter({
           "@kai Le carte si ridisegnano. I bambini no.",
           { aff: { kai: 1 } },
         ] },
-        { t: "Correre all'officina per la carta", set: { nonna_map: true }, add: { dark: 1 }, then: [
+        { t: "Correre all'officina per la carta", set: { nonna_map: true }, then: [
           { bg: 'skyship_cabin', music: 'tension' },
           "Corri verso l'officina. Kai esita un istante, poi ti segue.",
           "Due soldati stanno già rovesciando i cassetti. Sfondi la porta col ginocchio.",
