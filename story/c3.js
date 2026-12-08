@@ -279,7 +279,7 @@ G.chapter({
           "@kai Sta piangendo davvero.",
           "@mira:happy Lasciala piangere. Se l'è meritato.",
         ]},
-        {t:'«Kai, apri un varco nel vetro. Facciamo prima.»', add:{dark:1}, set:{c3_serra_way:'forza'}, then:[
+        {t:'«Kai, apri un varco nel vetro. Facciamo prima.»', set:{c3_serra_way:'forza'}, then:[
           "@mira:serious Non abbiamo tempo per gli indovinelli. Kai: il vetro della parete. Aprici un varco.",
           "@kai:serious ...Se lo rompo, la nebbia entra dappertutto. Le felci...",
           "@mira:serious Le felci stanno già morendo.",
@@ -643,6 +643,7 @@ G.chapter({
       {music:'garden'},
       "La Sentinella si inginocchia, l'occhio che si spegne lentamente. Prima di fermarsi del tutto, posa la mano sul vetro della Culla, come per proteggerla. Poi resta immobile.",
       "Ora c'è solo la scelta. La luce d'ambra pulsa. Tu-tum. Tu-tum.",
+      "@otto:serious Mira, ascoltami. Senza quel Nucleo, al prossimo sforzo grosso il cuore di Bram si ferma. Non avremo una seconda occasione.",
       {choice:[
         {t:'Prendi il Nucleo. Bram viene prima.', set:{c3_core:true, c3_culla:'spenta'}, aff:{otto:1}, then:[
           "@mira:serious Prendiamo il Nucleo. Mi dispiace, Germoglio. Mi dispiace davvero. Ma Bram è vivo adesso. I semi... possono aspettare un'altra soluzione.",

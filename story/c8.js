@@ -124,7 +124,7 @@ G.chapter({
           "@mira Dove l'hai preso?",
           "@sable Da un Ciambellano. Più o meno. Non chiedere, tesoro: rovinerei l'opinione che hai di me. Ammesso che sia buona.",
         ]},
-        {t:'Mostra la Bussola: che sappiano chi arriva', add:{dark:1}, aff:{kai:-1}, then:[
+        {t:'Mostra la Bussola: che sappiano chi arriva', aff:{kai:-1}, then:[
           "@mira Basta nasconderci. Abbiamo attraversato la Tempesta Eterna. Che sappiano chi sta arrivando.",
           "Sollevi la Bussola d'Ottone. L'ago si torce verso il basso, verso il cuore dell'isola, e brilla come un tizzone.",
           "Sul vascello qualcuno smette di urlare ordini. Le lanterne rosse tremano. Poi la nave vira e fugge verso il porto, senza una parola.",
@@ -697,7 +697,7 @@ G.chapter({
         "Nessuno parla di Hanzō. Ma qualcuno ha messo una mela accanto al braciere, e nessuno la tocca.",
       ]},
       "@mira Potrebbe essere l'ultima notte tranquilla per molto tempo.",
-      "@otto:happy Che pensiero allegro, capitano! Passami il tè, va'.",
+      "@otto:happy Che pensiero allegro, capitana! Passami il tè, va'.",
       "Il fuoco scoppietta. Ognuno è perso nei suoi pensieri. Puoi sederti accanto a qualcuno.",
       {go:'c8_falo_scelta'},
     ],
@@ -799,7 +799,7 @@ G.chapter({
         "@otto Sai cosa voglio fare, quando sarà finita? Se sarà finita?",
         "@otto:happy Una lampada. Una lampada enorme, sulla prua della Libellula. La chiamerò Faro Élise. Così ovunque andremo, tua nonna farà luce davanti.",
         "@mira:sad Otto...",
-        "@otto:happy Niente lacrime, capitano! Non sul mio tetto! Ho del fumo negli occhi anch'io, e basta così.",
+        "@otto:happy Niente lacrime, capitana! Non sul mio tetto! Ho del fumo negli occhi anch'io, e basta così.",
         {aff:{otto:1}},
       ], else:[
         "La lanterna di Otto si accende con uno scatto. Una fiammella minuscola, ostinata, che resiste al vento del tetto.",
@@ -910,7 +910,7 @@ G.chapter({
         ]},
         {t:'«Se mi tradisci ancora, ti lascio indietro.»', aff:{sable:-1}, then:[
           "@mira Ti tengo d'occhio, Sable. Se mi tradisci, ti lascio dove cadi.",
-          "@sable:serious Giusto. È una lingua che capisco. Grazie per la chiarezza, capitano.",
+          "@sable:serious Giusto. È una lingua che capisco. Grazie per la chiarezza, capitana.",
           "Ma rimette il pugnale nel fodero. E si sposta un po' più lontano dal bordo del cornicione.",
         ]},
       ]},

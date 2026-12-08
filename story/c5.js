@@ -408,7 +408,7 @@ G.chapter({
           {set:{c5_prigionieri_liberi:true}},
           {item:'te', n:2},
         ]},
-        {t:"«Torneremo per voi. Prima dobbiamo salvare una bambina.»", add:{dark:1}, aff:{sable:1, otto:-1}, then:[
+        {t:"«Torneremo per voi. Prima dobbiamo salvare una bambina.»", aff:{sable:1, otto:-1}, then:[
           "@prigioniero:sad Tornerete. Certo. Lo dicono tutti.",
           "@sable Saggia decisione, cartografa. Un salvataggio alla volta.",
           "@otto:sad Mira... lo sai che potremmo non riuscire a tornare.",

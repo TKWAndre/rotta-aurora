@@ -254,7 +254,7 @@ G.chapter({
           "@mira Forse... forse sarebbe più leggero dimenticare, Otto. Nessuno te ne farebbe una colpa.",
           "@otto:sad Io sì. Io me ne farei una colpa. Ogni giorno. Senza sapere perché.",
           "Si asciuga il naso con il dorso della mano, lasciando una striscia nera sulla guancia.",
-          "@otto Grazie lo stesso, capitano. A volte serve sentire la risposta sbagliata per trovare quella giusta.",
+          "@otto Grazie lo stesso, capitana. A volte serve sentire la risposta sbagliata per trovare quella giusta.",
         ]},
       ]},
       "@otto:angry No. Tieniti il tuo silenzio, mostro. Io mi tengo le mie notti. E le mie mani. E le mie viti.",
@@ -638,7 +638,7 @@ G.chapter({
       "@kai Come lo sai?",
       "@mira:happy Non lo so. Ma il falso non aveva me dentro. Il vero sì. Mi sembra un vantaggio enorme.",
       "Kai ride. Piano, per non svegliare gli altri. È una risata che non gli avevi mai sentito: senza spigoli.",
-      {if:"a.kai>=8", then:[
+      {if:"a.kai>=38", then:[
         "@kai:serious Mira. Devo dirti una cosa, e devo dirla adesso, perché domani potrei non avere la bocca per farlo.",
         "@kai Non voglio tornare a Lutèce. Non voglio tornare da nessuna parte. Voglio stare dove stai tu. Se sorge il sole, voglio vederlo con te. Se non sorge, uguale.",
         "@kai:sad Questo è tutto. Non sono bravo con le parole. Sono bravo a tagliare le cose. Non so tagliare questa.",
@@ -931,7 +931,6 @@ G.chapter({
           "@malachar:serious ...Mi hai salvato la vita, lassù, accettando quel patto. E adesso me la togli rifiutandolo. Che strano debito.",
           "@malachar Tienitela, allora. Ma ricorda: chi spezza un giuramento una volta, lo spezzerà ancora. Lo dico per esperienza.",
           "Si volta. Risale la catena senza voltarsi. Sopra di voi, i riflettori dell'Armata si spengono uno a uno, e le navi si allontanano nel buio.",
-          {add:{dark:1}},
           {go:'c9_tentazione'},
         ]},
       ]},
@@ -948,7 +947,7 @@ G.chapter({
         "Allunghi la mano. Le dita sfiorano l'Aurora. È calda come la cucina della nonna.",
         {choice:[
           {t:'Prendila. È tua.', go:'c9_fin_regina'},
-          {t:'Ascolta le voci dei tuoi amici', if:"a.kai>=6 || a.nuvola>=6", then:[
+          {t:'Ascolta le voci dei tuoi amici', if:"a.kai>=20 || a.nuvola>=14", then:[
             "@kai Mira!",
             "@nuvola Mira! Mira, guarda me! Non lei! Me!",
             "Le voci arrivano da lontano, ovattate, come da sott'acqua. Ma arrivano. Kai. Nuvola. Otto, che impreca. Ti chiamano per nome. Il tuo nome vero.",
@@ -978,22 +977,22 @@ G.chapter({
       {if:"has('bram')", then:[
         "@bram:sad In mille anni non ne ho mai trovato uno, principe. Ma non ho mai cercato con amici così.",
       ]},
-      {if:"f.bram_alive && f.vedova_spared && f.malachar_spared && !f.malachar_pact && (!f.sable_betrayed || f.sable_redeemed) && a.kai>=6 && a.otto>=6 && a.nuvola>=6 && f.dark<=2", then:[
+      {if:"f.bram_alive && f.vedova_spared && f.malachar_spared && !f.malachar_pact && (!f.sable_betrayed || f.sable_redeemed) && a.kai>=28 && a.otto>=22 && a.nuvola>=16 && f.dark<=3", then:[
         "Ti guardi intorno. E vedi una cosa che nessuno sta guardando.",
         "La luce. È ovunque. I colori dell'ultima alba nelle pietre di Bram. Il faro di Otto disegnato sul retro di un cannone. La lama di Kai, che brilla d'oro.",
         "Il canto della Vedova. I riflettori di Malachar. Le lanterne dei ribelli. Le anime che avete liberato. Ogni luce che avete salvato, lungo tutto il viaggio, è qui.",
         "@mira:surprised Nuvola. Aspetta. L'Aurora era fatta di tutte le cose che le creature del cielo amavano. Non solo di te. Di tutti.",
         "@mira Non serve che tu ti dia tutta. Serve che ci diamo tutti un pezzo.",
       ]},
-      {if:"a.kai>=8", then:[
+      {if:"a.kai>=38", then:[
         "Kai ti si avvicina. Ha la spada in mano, e la lama brilla di un oro pallido. Il Taglio dell'Alba.",
         "@kai Mira. La Bussola. È fatta per trovare l'Aurora. Ma è ottone, ed etere, e la luce di tua nonna. Se la spezzo con questa lama... basterebbe una scintilla.",
         "@kai:serious Non un'alba intera. Una piccola. Ma Nuvola resterebbe. E tu non potresti più tornare indietro. La Bussola è la tua strada di casa.",
       ]},
       "Tutti ti guardano. Anche Nuvola. Anche l'Aurora, in un certo senso. È la tua scelta. È sempre stata la tua.",
       {choice:[
-        {t:'«Insieme. Ognuno dia la sua luce.»', if:"f.bram_alive && f.vedova_spared && f.malachar_spared && !f.malachar_pact && (!f.sable_betrayed || f.sable_redeemed) && a.kai>=6 && a.otto>=6 && a.nuvola>=6 && f.dark<=2", go:'c9_fin_alba'},
-        {t:'«Kai. Spezza la Bussola. Resto qui.»', if:"a.kai>=8", go:'c9_fin_ronin'},
+        {t:'«Insieme. Ognuno dia la sua luce.»', if:"f.bram_alive && f.vedova_spared && f.malachar_spared && !f.malachar_pact && (!f.sable_betrayed || f.sable_redeemed) && a.kai>=28 && a.otto>=22 && a.nuvola>=16 && f.dark<=3", go:'c9_fin_alba'},
+        {t:'«Kai. Spezza la Bussola. Resto qui.»', if:"a.kai>=38", go:'c9_fin_ronin'},
         {t:'«Va bene, Nuvola. Vai.»', go:'c9_fin_prezzo'},
         {t:'«Non posso. Non così.»', go:'c9_fin_notte'},
       ]},
@@ -1004,7 +1003,7 @@ G.chapter({
       "@mira Bram. I colori. Tutti.",
       "Bram appoggia le mani di pietra sulla sfera. Dalle sue dita scorrono il grigio della perla, il rosa della conchiglia, l'oro di miele. L'Aurora li beve come un assetato.",
       "@mira Otto. Il Faro.",
-      "@otto:happy Subito, capitano! Etere, tutto quello che ho! Non mi serve più niente per le bombe!",
+      "@otto:happy Subito, capitana! Etere, tutto quello che ho! Non mi serve più niente per le bombe!",
       "@mira Kai.",
       "Kai alza la spada. Il Taglio dell'Alba non taglia niente: si posa sulla sfera, piano, e le restituisce tutto l'oro che la lama ha raccolto lungo il viaggio.",
       {if:"has('sable')", then:["Sable si toglie dal collo un ciondolo che nessuno le aveva mai visto: una piccola lanterna d'argento. L'unica cosa che non ha mai rubato. La posa accanto alle altre luci."]},

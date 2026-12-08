@@ -22,14 +22,17 @@ self.addEventListener('install', e => {
   })());
 });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('aurora-') && k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
-self.addEventListener('message', async e => {
+self.addEventListener('message', e => {
   if (e.data !== 'status') return;
+  e.waitUntil(status(e));
+});
+async function status(e) {
   const c = await caches.open(V); const have = await Promise.all(FILES.map(f => c.match(f)));
   const missing = FILES.filter((f, i) => !have[i]);
   if (missing.length) { await Promise.all(missing.map(f => grab(c, f, 2))); }
   const now = await Promise.all(FILES.map(f => c.match(f)));
   e.source && e.source.postMessage({ type: 'status', version: V, total: FILES.length, cached: now.filter(Boolean).length });
-});
+}
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
@@ -38,7 +41,7 @@ self.addEventListener('fetch', e => {
     if (hit) return hit;
     try {
       const res = await fetch(req);
-      if (res.ok) { const cp = res.clone(); caches.open(V).then(c => c.put(req, cp)); }
+      if (res.ok) { const cp = res.clone(), u = new URL(req.url); u.search = ''; caches.open(V).then(c => c.put(u.href, cp)); } // senza ?r=… dei ritentativi del caricatore
       return res;
     } catch (err) {
       return new Response('', { status: 504, statusText: 'offline' });
