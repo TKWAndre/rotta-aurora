@@ -31,6 +31,7 @@ button{font-family:inherit;color:var(--ink);background:none;border:0;cursor:poin
 #tx.narr{font-style:italic;color:#e6dcf2}
 #tbb{position:absolute;right:12px;bottom:8px;display:flex;gap:6px}
 #tbb button{font-size:12px;letter-spacing:.08em;color:var(--dim);padding:6px 9px;border-radius:10px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.04)}
+#tbb button{position:relative}#tbb button:before{content:"";position:absolute;inset:-9px -3px}/* area di tocco ~44px */
 #tbb button.on{color:#111;background:var(--gold);border-color:var(--gold)}
 #adv{position:absolute;left:18px;bottom:12px;color:var(--gold);font-size:14px;animation:bob 1s infinite}
 @keyframes bob{50%{transform:translateY(3px);opacity:.5}}
@@ -64,8 +65,9 @@ button{font-family:inherit;color:var(--ink);background:none;border:0;cursor:poin
 #map .node.done .ic{filter:grayscale(.7) brightness(.7);box-shadow:none;animation:none}
 #map .node .lb{font-size:12.5px;padding:3px 8px;border-radius:9px;background:rgba(5,4,14,.75);white-space:nowrap;text-shadow:0 1px 2px #000}
 @keyframes pulse{50%{box-shadow:0 0 34px var(--c),0 0 6px #fff}}
-#mapHead{position:absolute;top:calc(58px + var(--sat));left:0;right:0;text-align:center;pointer-events:none;padding:8px 0 22px;background:linear-gradient(180deg,rgba(6,4,16,0),rgba(6,4,16,.7) 28%,rgba(6,4,16,.55) 72%,rgba(6,4,16,0))}
+#mapHead{position:absolute;bottom:auto;top:calc(58px + var(--sat));left:0;right:0;text-align:center;pointer-events:none;padding:8px 0 22px;background:linear-gradient(180deg,rgba(6,4,16,0),rgba(6,4,16,.7) 28%,rgba(6,4,16,.55) 72%,rgba(6,4,16,0))}
 #mapHead:empty{background:none}
+#mapHead *{pointer-events:none}
 #mapHead h2{margin:0 60px;font-size:clamp(15px,4.4vw,17px);text-wrap:balance;letter-spacing:.08em;color:var(--gold2);text-shadow:0 2px 12px #000}
 #mapHead div{font-size:13px;color:var(--dim);margin-top:2px;font-style:italic}
 /* overlays */
@@ -77,7 +79,7 @@ button{font-family:inherit;color:var(--ink);background:none;border:0;cursor:poin
 .btn:active{background:rgba(242,196,109,.3)}
 .btn.small{padding:9px;font-size:14px}
 .btn[disabled]{opacity:.35}
-.tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:6px 16px;position:sticky;top:calc(-20px - var(--sat));z-index:2;margin:0 -16px 8px;background:rgba(4,3,12,.92)}
+.tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:6px 16px;position:sticky;top:calc(-20px - var(--sat));z-index:2;margin:0 -16px 8px;background:rgba(6,4,16,.985);box-shadow:0 6px 10px -6px rgba(0,0,0,.8)}
 .tabs~h1{display:none}
 .ov.swap{animation:none}.ov.swap>*{animation:fade .16s both}
 #ovl:not(:empty)~#toasts{top:auto;bottom:calc(24px + var(--sab))}
@@ -173,8 +175,10 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
   #ch{left:calc(36% + env(safe-area-inset-left));right:calc(12px + env(safe-area-inset-right));bottom:calc(140px + var(--sab));gap:7px}
   #ch button{padding:10px 14px;font-size:15px}
   #top{left:calc(10px + env(safe-area-inset-left));right:calc(10px + env(safe-area-inset-right))}
-  #mapHead{top:calc(10px + var(--sat))}
-  #mapHead h2{font-size:16px}
+  /* in orizzontale l'intestazione sta in alto a sinistra, accanto alla minimappa: la porta nord al centro resta visibile */
+  #mapHead{bottom:auto;top:calc(8px + var(--sat));left:calc(92px + env(safe-area-inset-left));right:auto;max-width:34%;text-align:left;padding:6px 12px 7px;border-radius:12px;background:rgba(6,4,16,.62)}
+  #mapHead:empty{padding:0}
+  #mapHead h2{margin:0;font-size:15px;text-wrap:pretty}
   #title{flex-direction:row;align-items:center;justify-content:flex-end;padding:0 calc(5% + env(safe-area-inset-right)) 0 0}
   #title .logo{top:50%;transform:translateY(-55%);left:calc(3% + env(safe-area-inset-left));right:50%}
   #title .logo h1{font-size:40px}

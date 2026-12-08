@@ -66,6 +66,7 @@ const ROOMS = (() => {
       let best = null, bd = 1e9;
       for (let y = 3; y <= RH - 3; y++) for (let x = 2; x <= RW - 3; x++) {
         if (taken.some(([a, c]) => Math.max(Math.abs(a - x), Math.abs(c - y)) < 3)) continue;
+        if (LV.W > LV.H && y <= 4 && (x + 1) * T * LV.s + LV.ox < LV.W * .5) continue; // sotto minimappa e intestazione
         if ((Math.abs(x - LV.mx + .5) < 1.6 && (y <= 3 || y >= RH - 3)) || (Math.abs(y - LV.my + .5) < 1.6 && (x <= 2 || x >= RW - 3))) continue;
         const d = (x - tx) ** 2 + (y - ty) ** 2; if (d < bd) { bd = d; best = [x, y]; }
       }
@@ -493,7 +494,7 @@ const ROOMS = (() => {
       ctx.fillStyle = isCur ? '#3a2e4e' : !op ? '#16121e' : seen ? '#2a2238' : '#1d1828'; ctx.fillRect(x, y, L.cw, L.ch);
       ctx.strokeStyle = isCur ? '#ffe6a0' : rm.k === objK ? `rgba(255,216,74,${.55 + .45 * Math.sin(t * 5)})` : 'rgba(255,230,160,.18)'; ctx.lineWidth = isCur || rm.k === objK ? 2 : 1; ctx.strokeRect(x + .5, y + .5, L.cw - 1, L.ch - 1);
       ctx.textAlign = 'left';
-      if (!op) { ctx.fillStyle = 'rgba(244,236,223,.35)'; ctx.font = '600 12px Georgia'; ctx.textAlign = 'center'; ctx.fillText('🔒 Non ancora raggiungibile', x + L.cw / 2, y + L.ch / 2 + 4); return; }
+      if (!op) { ctx.fillStyle = 'rgba(244,236,223,.35)'; ctx.font = '600 12px Georgia'; ctx.textAlign = 'center'; const lt = ctx.measureText('🔒 Non ancora raggiungibile').width < L.cw - 8 ? '🔒 Non ancora raggiungibile' : '🔒'; ctx.fillText(lt, x + L.cw / 2, y + L.ch / 2 + 4); return; }
       if (!known) { ctx.fillStyle = 'rgba(244,236,223,.35)'; ctx.font = '600 20px Georgia'; ctx.textAlign = 'center'; ctx.fillText('?', x + L.cw / 2, y + L.ch / 2 + 7); return; }
       const ns = rm.nodes.filter(n => info.vis.has(n.id)).sort((a, c) => (a.type === 'main' ? -1 : 0) - (c.type === 'main' ? -1 : 0));
       const lh = Math.min(17, (L.ch - 14) / Math.max(1, ns.length)); ctx.font = `600 ${Math.min(12, lh - 3)}px Georgia`;
@@ -513,16 +514,16 @@ const ROOMS = (() => {
   }
   function bigTap(x, y, info) {
     const L = bigLayout();
-    if (LV.bigX && x >= LV.bigX.x && x <= LV.bigX.x + 34 && y >= LV.bigX.y && y <= LV.bigX.y + 34) { LV.big = false; return; }
+    if (LV.bigX && x >= LV.bigX.x && x <= LV.bigX.x + 34 && y >= LV.bigX.y && y <= LV.bigX.y + 34) { LV.big = false; LV.bigClosedAt = performance.now(); return; }
     const cx = Math.floor((x - L.x0) / (L.cw + L.gap)), cy = Math.floor((y - L.y0) / (L.ch + L.gap));
     const inside = x >= L.x0 && y >= L.y0 && x <= L.x0 + L.gw && y <= L.y0 + L.gh;
     const rm = inside && LV.rooms.get(key(cx, cy));
-    if (!rm) { LV.big = false; return; }
-    if (rm.k === LV.cur) { LV.big = false; return; }
+    if (!rm) { LV.big = false; LV.bigClosedAt = performance.now(); return; }
+    if (rm.k === LV.cur) { LV.big = false; LV.bigClosedAt = performance.now(); return; }
     if (!LV.seen.has(rm.k) || !open(rm, info)) { AUDIO.sfx('deny'); return; }
     // viaggio rapido
     const first = rm.nodes.find(n => info.vis.has(n.id) && n.type === 'main') || rm.nodes.find(n => info.vis.has(n.id));
-    LV.cur = rm.k; placeAt(first ? first.id : null); LV.big = false; AUDIO.sfx('door');
+    LV.cur = rm.k; placeAt(first ? first.id : null); LV.big = false; LV.bigClosedAt = performance.now(); AUDIO.sfx('door');
   }
 
   return { build, placeAt, update, draw, tap, pointer, key: keyIn, act, releaseKeys, get level() { return LV; } };
