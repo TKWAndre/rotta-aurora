@@ -187,8 +187,17 @@ const G = (() => {
   // ---------- UI helpers ----------
   const show = (id, on = true) => $(id).classList.toggle('hidden', !on);
   function toast(html) { const t = el('div', 'toast', html); $('toasts').appendChild(t); setTimeout(() => t.remove(), 2700); }
-  function overlay(html) { const o = $('ovl'); o.innerHTML = ''; if (html == null) return null; const d = el('div', 'ov', html); o.appendChild(d); return d; }
-  function closeOverlay() { $('ovl').innerHTML = ''; }
+  function overlay(html, swap) {
+    const o = $('ovl'), cur = o.firstElementChild;
+    // cambio scheda nel menu: stesso pannello, niente nuovo fade dello sfondo (evita il lampo della mappa)
+    if (swap && cur && o.children.length === 1 && cur.classList.contains('ov') && !cur.classList.contains('closing')) { cur.innerHTML = html; cur.classList.add('swap'); cur.scrollTop = 0; return cur; }
+    o.innerHTML = ''; if (html == null) return null; const d = el('div', 'ov', html); o.appendChild(d); return d;
+  }
+  function closeOverlay() {
+    const o = $('ovl'), kids = [...o.children];
+    if (RM || !kids.length || !kids[0].animate) { o.innerHTML = ''; return; }
+    kids.forEach(v => { v.classList.add('closing'); v.style.pointerEvents = 'none'; v.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: 'ease-in', fill: 'forwards' }).onfinish = () => v.remove(); });
+  }
   function ask(text) { return new Promise(res => { const box = el('div', 'ov', `<div style="margin-top:30vh"><div class="card" style="text-align:center;font-size:17px">${text}</div><button class="btn" id="askY">Sì</button><button class="btn small" id="askN">No</button></div>`); box.style.zIndex = 50; $('ovl').appendChild(box); box.querySelector('#askY').onclick = () => { box.remove(); res(true); }; box.querySelector('#askN').onclick = () => { box.remove(); res(false); }; }); }
   function setTop() { if (R.mode !== 'map') { document.body.classList.remove('bigmap'); if (ROOMS.level) ROOMS.level.big = false; } const on = (R.mode === 'map' || R.mode === 'scene') && !R.intro; show('menuBtn', on); }
 
@@ -212,6 +221,7 @@ const G = (() => {
   function autosave() { if (!S || S.ended) return; const data = S.scene ? clone(S.snap) : clone(S); data.savedAt = Date.now(); LS.set('save_auto', data); saveP(); }
   function saveSlot(n) { const data = S.scene ? clone(S.snap) : clone(S); data.savedAt = Date.now(); if (LS.set('save_' + n, data)) toast('Partita salvata'); else toast('<span style="color:#ff9a8a">Salvataggio non riuscito: memoria piena o navigazione privata</span>'); }
   function describeSave(d) { if (!d) return '<i>vuoto</i>'; const c = CH[d.ch]; const dt = new Date(d.savedAt || 0); const h = Math.floor(d.time / 3600), m = Math.floor(d.time / 60) % 60; return `<b>Cap. ${c ? c.num : '?'} — ${c ? c.title : ''}</b><br><small>Liv. ${d.lv} · ${h}h ${m}m · ${dt.toLocaleDateString('it-IT')} ${dt.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}</small>`; }
+  function contLine(d) { const c = CH[d.ch], h = Math.floor((d.time || 0) / 3600), m = Math.floor((d.time || 0) / 60) % 60; return `Cap. ${c ? c.num : '?'} · Liv.&nbsp;${d.lv} · ${h}h&nbsp;${m}m`; }
   async function loadState(d) {
     runId++; B = null; cv.onclick = null; $('bt').innerHTML = '';
     S = Object.assign(fresh(), clone(d)); if (!CH[S.ch]) { S.ch = 'c1'; S.scene = null; } if (S.scene && !SCENES[S.scene]) S.scene = null; // salvataggi vecchi o incompleti
@@ -528,7 +538,7 @@ const G = (() => {
     if (arrived && R.mode === 'map') { const done = isDone(arrived); enterNode(arrived, done); }
   }
   // input della mappa: tocco = vai lì, trascinamento = joystick, minimappa = mappa grande
-  const mapInput = () => R.mode === 'map' && !$('ovl').children.length;
+  const mapInput = () => R.mode === 'map' && ![...$('ovl').children].some(c => !c.classList.contains('closing'));
   let ptr = null;
   cv.addEventListener('pointerdown', ev => { if (!mapInput() || ptr !== null) return; ptr = ev.pointerId; try { cv.setPointerCapture(ev.pointerId); } catch (e) { } ROOMS.pointer('down', ev.clientX, ev.clientY, MAPINFO); });
   cv.addEventListener('pointermove', ev => { if (ev.pointerId !== ptr) return; ROOMS.pointer('move', ev.clientX, ev.clientY, MAPINFO); });
@@ -548,8 +558,9 @@ const G = (() => {
   }
   function shop(n) {
     const draw = () => {
-      const o = overlay(`<h1>${n.name}</h1><div class="small-note">Lumen: <b style="color:var(--gold2)">${S.money}</b></div>` + n.stock.map(k => `<div class="card"><div class="row"><div><b>${ITEMS[k].name}</b> <small>(hai ${S.items[k] || 0})</small><br><small>${ITEMS[k].desc}</small></div><button class="btn small" style="width:auto;padding:9px 14px" data-k="${k}" ${S.money < priceOf(k) ? 'disabled' : ''}>${priceOf(k)}</button></div></div>`).join('') + `<button class="btn" id="shx">Esci</button>`);
-      o.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k; if (S.money < priceOf(k)) return AUDIO.sfx('deny'); S.money -= priceOf(k); S.items[k] = (S.items[k] || 0) + 1; AUDIO.sfx('buy'); draw(); });
+      const low = n.stock.every(k => S.money < priceOf(k));
+      const o = overlay(`<h1>${n.name}</h1><div style="text-align:center"><span class="wallet">${S.money} ✦ Lumen</span></div>${low ? '<div class="small-note">Lumen insufficienti per qualsiasi acquisto.</div>' : ''}<div class="shopgrid">` + n.stock.map(k => `<div class="card" data-row="${k}"><div class="row"><div><b>${ITEMS[k].name}</b> <small>(hai ${S.items[k] || 0})</small><br><small>${ITEMS[k].desc}</small></div><button class="btn small" style="width:auto;padding:9px 14px" data-k="${k}" ${S.money < priceOf(k) ? 'disabled' : ''}>${priceOf(k)} ✦</button></div></div>`).join('') + `</div><button class="btn" id="shx">Esci</button>`);
+      o.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k; if (S.money < priceOf(k)) return AUDIO.sfx('deny'); S.money -= priceOf(k); S.items[k] = (S.items[k] || 0) + 1; AUDIO.sfx('buy'); draw(); const rw = document.querySelector(`#ovl [data-row="${k}"]`); if (rw) rw.classList.add('bought'); });
       $('shx').onclick = () => { closeOverlay(); renderMapNodes(); autosave(); };
     };
     draw();
@@ -640,7 +651,7 @@ const G = (() => {
   }
   function buildBattleUI() {
     const bt = $('bt'); bt.innerHTML = `<button class="autoB" id="autoB">AUTO</button><div class="blog" id="blog"></div><div class="ebars" id="ebars"></div><div class="acts" id="acts"></div><div class="party" id="pcs"></div>`;
-    $('autoB').onclick = () => { B.auto = !B.auto; $('autoB').classList.toggle('on', B.auto); if (B.auto && B.waiting) B.waiting(null); };
+    $('autoB').onclick = () => { if (!B) return; B.auto = !B.auto; $('autoB').classList.toggle('on', B.auto); if (B.auto && B.waiting) B.waiting(null); };
     $('ebars').innerHTML = B.enemies.map((e, i) => `<div class="eb" id="eb${i}"><div>${e.name}</div><div class="bar"><i></i></div><div class="st"></div></div>`).join('');
     B.enemies.forEach((e, i) => { const d = $('eb' + i); d.style.left = e.x + 'px'; d.style.top = barTop(e) + 'px'; d.style.pointerEvents = 'auto'; d.onclick = () => B.pick && B.pick(e); });
     cv.onclick = ev => { if (!B || !B.pick) return; const t = B.enemies.filter(e => e.hp > 0).sort((a, b) => Math.hypot(a.x - ev.clientX, a.y - ev.clientY) - Math.hypot(b.x - ev.clientX, b.y - ev.clientY))[0]; if (t && Math.hypot(t.x - ev.clientX, t.y - ev.clientY) < t.size) B.pick(t); };
@@ -819,15 +830,15 @@ const G = (() => {
       const bonus = b.enemies[0] && b.enemies[0].lv > S.lv ? 1.4 : 1;
       // persist hp/mp
       b.allies.forEach(a => { S.hp[a.id] = Math.max(1, Math.round(a.hp + (S.diff === 'story' ? a.maxhp : a.maxhp * .25))); S.mp[a.id] = Math.round(Math.min(a.maxmp, a.mp + a.maxmp * .25)); if (S.hp[a.id] > a.maxhp) S.hp[a.id] = a.maxhp; });
-      S.money += money; const lv0 = S.lv; gainXp(Math.round(xp * bonus));
+      S.money += money; const lv0 = S.lv, xp0 = 100 * S.xp / xpNeed(S.lv); gainXp(Math.round(xp * bonus));
       let drop = ''; if (Math.random() < .35) { const it = pickRand(['tonico', 'tonico', 'etere', 'bomba', 'fenice']); S.items[it] = (S.items[it] || 0) + 1; drop = `<br>Trovato: <b>${ITEMS[it].name}</b>`; }
       if (S.lv > lv0) AUDIO.sfx('levelup');
-      const o = overlay(`<div class="vict" style="margin-top:28vh;text-align:center"><h1>Vittoria!</h1><div class="card" style="text-align:center">+${Math.round(xp * bonus)} XP · +${money} Lumen${drop}${S.lv > lv0 ? `<br><b style="font-size:20px">✦ Livello ${S.lv}! ✦</b>` : ''}<div class="bar xp" style="margin-top:10px"><i style="width:${100 * S.xp / xpNeed(S.lv)}%"></i></div></div><button class="btn" id="vk">Continua</button></div>`);
-      o.style.background = 'rgba(4,3,12,.6)';
+      const o = overlay(`<div class="vict endbox"><h1>Vittoria!</h1><div class="card" style="text-align:center">+${Math.round(xp * bonus)} XP · +${money} Lumen${drop}${S.lv > lv0 ? `<br><b style="font-size:20px">✦ Livello ${S.lv}! ✦</b>` : ''}<div class="bar xp" style="margin-top:10px"><i id="vxp" style="width:${S.lv > lv0 ? 0 : xp0}%"></i></div></div><button class="btn" id="vk">Continua</button></div>`);
+      o.style.background = 'rgba(4,3,12,.6)'; setTimeout(() => { const x = $('vxp'); if (x) { x.style.transition = 'width .7s cubic-bezier(.2,.8,.2,1)'; x.style.width = (100 * S.xp / xpNeed(S.lv)) + '%'; } }, 380);
       await new Promise(r => $('vk').onclick = r);
       closeOverlay(); R.mode = 'scene'; B = null; cv.onclick = null; AUDIO.play(b.prevMusic); b.resolve('win');
     } else {
-      const o = overlay(`<div style="margin-top:24vh;text-align:center"><h1>Sconfitta</h1><div class="card">La notte si richiude su di voi... ma il viaggio non è finito.</div><button class="btn" id="rt">Riprova</button><button class="btn" id="rte">Riprova (modalità Storia)</button>${b.canLose ? '<button class="btn" id="rtx">Ritirati</button>' : ''}</div>`);
+      const o = overlay(`<div class="defeat endbox"><h1>Sconfitta</h1><div class="card">La notte si richiude su di voi... ma il viaggio non è finito.</div><button class="btn" id="rt">Riprova</button><button class="btn small" id="rte">Riprova (modalità Storia)</button>${b.canLose ? '<button class="btn small" id="rtx">Ritirati</button>' : ''}</div>`);
       const retry = () => { closeOverlay(); S.hp = b.pre.hp; S.mp = b.pre.mp; S.items = b.pre.items; B = null; battle(b.bid, b.canLose).then(b.resolve); };
       $('rt').onclick = retry; $('rte').onclick = () => { S.diff = 'story'; toast('Modalità Storia attiva (cambiabile in Opzioni)'); retry(); };
       if (b.canLose) $('rtx').onclick = () => { closeOverlay(); S.hp = b.pre.hp; S.mp = b.pre.mp; S.party.forEach(id => { if (!(S.hp[id] > 0)) S.hp[id] = 1; }); B = null; cv.onclick = null; AUDIO.play(b.prevMusic); b.resolve('lose'); };
@@ -855,7 +866,7 @@ const G = (() => {
     const tabs = { mappa: 'Mappa', gruppo: 'Gruppo', legami: 'Legami', oggetti: 'Oggetti', codex: 'Codex', salva: 'Salva/Carica', opzioni: 'Opzioni' };
     if (tab === 'mappa') { closeOverlay(); showWorld(S.ch, S.ch, false); return; }
     const body = { gruppo: menuParty, legami: menuBonds, oggetti: menuItems, codex: menuCodex, salva: menuSave, opzioni: menuOptions }[tab]();
-    const o = overlay(`<div class="tabs">${Object.entries(tabs).map(([k, v]) => `<button data-t="${k}" class="${k === tab ? 'on' : ''}">${v}</button>`).join('')}</div>${body}<button class="btn" id="mx">Chiudi</button><button class="btn small" id="mtitle">Torna al titolo</button>`);
+    const o = overlay(`<div class="tabs">${Object.entries(tabs).map(([k, v]) => `<button data-t="${k}" class="${k === tab ? 'on' : ''}">${v}</button>`).join('')}</div>${body}<button class="btn" id="mx">Chiudi</button><button class="btn small" id="mtitle">Torna al titolo</button>`, true);
     o.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { AUDIO.sfx('select'); openMenu(b.dataset.t); });
     $('mx').onclick = () => { closeOverlay(); if (R.mode === 'map') renderMapNodes(); };
     $('mtitle').onclick = async () => { if (await ask('Tornare al titolo? Il gioco ha salvato automaticamente all\'inizio della scena.')) { runId++; closeOverlay(); titleScreen(); } };
@@ -864,7 +875,7 @@ const G = (() => {
   function menuParty() {
     const h = Math.floor(S.time / 3600), m = Math.floor(S.time / 60) % 60;
     return `<h1>Gruppo</h1><div class="card"><div class="row"><span>Livello <b>${S.lv}</b></span><span>${S.money} Lumen</span><span>${h}h ${m}m</span></div><div class="bar xp"><i style="width:${100 * S.xp / xpNeed(S.lv)}%"></i></div><small>XP ${S.xp}/${xpNeed(S.lv)}</small></div>` +
-      S.party.map(id => { const s = stats(id); const act = S.active.includes(id); return `<div class="card"><div class="row"><b>${NAMES[id]}</b>${id === 'mira' ? '<small>capitana</small>' : `<button class="btn small" style="width:auto;padding:6px 12px;margin:0" data-act="${id}">${act ? 'In squadra ✓' : 'Riserva'}</button>`}</div><div class="bar"><i style="width:${100 * (S.hp[id] ?? s.hp) / s.hp}%"></i></div><small>Salute ${S.hp[id] ?? s.hp}/${s.hp} · Etere ${S.mp[id] ?? s.mp}/${s.mp} · Att ${s.atk} · Dif ${s.def} · Mag ${s.mag} · Vel ${s.spd}</small><br><small style="color:var(--dim)">${SKILLS[id].map(k => k.lv <= S.lv ? k.n : `🔒 ${k.n} (liv.${k.lv})`).join(' · ')}</small></div>`; }).join('') +
+      S.party.map(id => { const s = stats(id); const act = S.active.includes(id); return `<div class="card"><div class="row"><b>${NAMES[id]}</b>${id === 'mira' ? '<small>capitana</small>' : `<button class="btn small" style="width:auto;padding:6px 12px;margin:0" data-act="${id}">${act ? 'In squadra ✓' : 'Riserva'}</button>`}</div><div class="bar"><i style="width:${100 * (S.hp[id] ?? s.hp) / s.hp}%"></i></div><small>Salute&nbsp;${S.hp[id] ?? s.hp}/${s.hp} · Etere&nbsp;${S.mp[id] ?? s.mp}/${s.mp} · Att&nbsp;${s.atk} · Dif&nbsp;${s.def} · Mag&nbsp;${s.mag} · Vel&nbsp;${s.spd}</small><br><small style="color:var(--dim)">${SKILLS[id].map(k => k.lv <= S.lv ? k.n : `🔒 ${k.n} (liv.${k.lv})`).join(' · ')}</small></div>`; }).join('') +
       `<div class="small-note">Massimo 4 in squadra durante i combattimenti.</div>`;
   }
   const BIO = { kai: 'Rōnin di Akatsuki. Lingua tagliente, lama più tagliente.', otto: 'Meccanica geniale, ex-ingegnera dell\'Armata.', bram: 'Automa guardiano del Giardino dei Giganti.', nuvola: 'Bambina-spirito fatta di nube.', sable: 'Ladra elegante. Non fidarti. O forse sì.' };
@@ -920,7 +931,7 @@ const G = (() => {
     const auto = LS.get('save_auto', null); const ends = Object.keys(P.endings).length;
     const o = $('ovl'); o.innerHTML = '';
     const d = el('div', '', `<div class="logo"><h1>ROTTA<br>D'AURORA</h1><p>Un viaggio verso l'alba</p></div><div class="menu">
-      ${auto ? `<button class="btn" id="tCont">Continua<br><small style="color:var(--dim)">${describeSave(auto).replace(/<br>/, ' · ')}</small></button>` : ''}
+      ${auto ? `<button class="btn" id="tCont">Continua<small>${contLine(auto)}</small></button>` : ''}
       <button class="btn" id="tNew">Nuova partita</button>
       ${ends ? `<button class="btn" id="tNg">Nuova Partita+ <small>(mantieni livello e oggetti)</small></button>` : ''}
       <button class="btn small" id="tLoad">Carica</button>
@@ -934,10 +945,11 @@ const G = (() => {
     $('tLoad').onclick = go(() => { let h = '<h1>Carica</h1>'; for (let i = 1; i <= 3; i++) { const sd = LS.get('save_' + i, null); h += `<div class="card">${describeSave(sd)}${sd ? `<button class="btn small" data-l="${i}">Carica</button>` : ''}</div>`; } const ov = overlay(h + '<button class="btn" id="lx">Indietro</button>'); ov.querySelectorAll('[data-l]').forEach(b => b.onclick = () => loadState(LS.get('save_' + b.dataset.l))); $('lx').onclick = titleScreen; });
     if ($('tChap')) $('tChap').onclick = go(() => {
       const ck = LS.get('chk', {}), ids = Object.keys(CH).filter(k => ck[k]).sort((a, b) => CH[a].num - CH[b].num);
-      const ov = overlay(`<h1>Scegli capitolo</h1><div class="card" style="color:var(--dim);font-size:14px">Riparti dall'inizio di un capitolo con il gruppo, il livello e le scelte che avevi l'ultima volta che ci sei arrivato.</div>` + ids.map(k => `<button class="btn chap" data-c="${k}">Capitolo ${CH[k].num} · ${CH[k].title}<br><small style="color:var(--dim)">Liv. ${ck[k].lv} · ${new Date(ck[k].savedAt).toLocaleDateString('it-IT')}</small></button>`).join('') + '<button class="btn small" id="cx">Indietro</button>');
+      const ov = overlay(`<h1>Scegli capitolo</h1><div class="small-note" style="margin:-6px auto 12px">Riparti dall'inizio di un capitolo con il gruppo, il livello e le scelte che avevi l'ultima volta che ci sei arrivato.</div><div class="chapgrid">` + ids.map(k => `<button class="btn chap" data-c="${k}"><b class="n">${CH[k].num}</b><span class="t">${CH[k].title}</span><small>Liv. ${ck[k].lv} · ${new Date(ck[k].savedAt).toLocaleDateString('it-IT')}</small></button>`).join('') + '</div><button class="btn small" id="cx">Indietro</button>');
       ov.querySelectorAll('[data-c]').forEach(b => b.onclick = async () => {
-        if (auto && !(await ask('Ripartire da questo capitolo? Il salvataggio automatico verrà sostituito (gli slot manuali restano).'))) return;
-        const k = b.dataset.c, diff = S && S.diff, pv = Object.keys(CH).find(x => CH[x].num === CH[k].num - 1);
+        const k = b.dataset.c;
+        if (auto && !(await ask(`Ripartire dal <b>Capitolo ${CH[k].num} · ${CH[k].title}</b>?<br><small style="color:var(--dim)">Il salvataggio automatico verrà sostituito (gli slot manuali restano).</small>`))) return;
+        const diff = S && S.diff, pv = Object.keys(CH).find(x => CH[x].num === CH[k].num - 1);
         S = Object.assign(fresh(), clone(ck[k])); delete S.ended; S.snap = null; if (diff) S.diff = diff; S.ch = pv || null; closeOverlay(); LOG.length = 0; AUDIO.sfx('choice'); startChapter(k);
       });
       $('cx').onclick = titleScreen;
