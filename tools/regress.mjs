@@ -87,7 +87,7 @@ if (PHASES.includes('flows')) {
     // menu
     __G.S.ch = 'c1'; __G.openMap(); await sleep(300); $('menuBtn').click(); await sleep(300);
     const tabs = [...document.querySelectorAll('#ovl [data-tab], #ovl .tabs button')].map(b => b.textContent.trim()); r.menuTabs = tabs;
-    for (const b of document.querySelectorAll('#ovl [data-tab], #ovl .tabs button')) { if (/mappa/i.test(b.textContent)) continue; b.click(); await sleep(150); }
+    for (const b of document.querySelectorAll('#ovl [data-tab], #ovl .tabs button')) { if (/mappa|mondo/i.test(b.textContent)) continue; b.click(); await sleep(150); }
     $('ovl').innerHTML = '';
     // salvataggio e ripresa
     __G.S.flags.test_regress = 1; __G.S.mapAt = 'tetti';
