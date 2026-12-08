@@ -147,7 +147,7 @@ if (PHASES.includes('play')) {
     await ev(DRIVER);
     await ev(`(async () => { const $ = id => document.getElementById(id); $('ovl').firstElementChild.click(); await new Promise(r => setTimeout(r, 400)); [...document.querySelectorAll('#ovl button')].find(b => /Nuova/.test(b.textContent)).click(); await new Promise(r => setTimeout(r, 400)); const st = [...document.querySelectorAll('#ovl button')].find(b => /Storia/.test(b.textContent)); if (st) st.click(); return 1; })()`);
     const before = problems.length;
-    const r = await ev(`__auto({ maxMs: 900000, style: '${style}', seed: ${seed} })`, 960000);
+    const r = await ev(`__auto({ maxMs: 1500000, style: '${style}', seed: ${seed} })`, 1560000);
     r.stile = style; r.nuoviProblemi = problems.length - before; out.partite.push(r);
     console.log('partita', JSON.stringify(r));
   }
