@@ -74,9 +74,8 @@ Con oscurità ≥ 8 le cure di Mira sono più deboli e i suoi colpi più forti.
 - Selezione del capitolo dal menu dopo aver finito il gioco (oggi c'è Nuova Partita+, che riparte dal capitolo 1).
 - Bilanciare l'oscurità (vedi sezione 4) e la difficoltà delle battaglie capitolo per capitolo.
 - Altre illustrazioni con gli script in `tools/blender/` per le inquadrature che oggi usano solo lo sfondo disegnato.
-- Narrazione in seconda persona nei capitoli 2–7 (circa 85 righe sono ancora in terza persona).
-- Indizi nel menu per i finali bloccati (oggi non si capisce cosa manca).
 - Prezzi dei negozi che crescono con il capitolo: verso la fine i Lumen avanzano.
 - Più scelte nelle scene lunghe senza decisioni.
-- Cinematiche: pixelare una volta sola le illustrazioni invece che a ogni fotogramma, per panoramiche più fluide.
+- Canvas a 3x sugli iPhone che lo supportano (oggi è limitato a 2x e il browser lo ingrandisce).
+- Cinematiche: dissolvenze tra inquadrature con doppia griglia di pixel; panoramiche orizzontali che partono ferme.
 - Far girare `check.js`, `validate.js` e `simulate.js` in automatico su GitHub a ogni push.
