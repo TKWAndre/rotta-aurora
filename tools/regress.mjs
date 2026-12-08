@@ -6,14 +6,14 @@ import { mkdtempSync, rmSync, readFileSync, existsSync, statSync } from 'node:fs
 import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, sep } from 'node:path';
 
 let URL0 = process.argv[2] && process.argv[2] !== '-' ? process.argv[2] : null;
 let srv = null;
 if (!URL0) { // server statico interno sulla cartella del gioco
   const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..');
   const MIME = { html: 'text/html', js: 'text/javascript', json: 'application/json', png: 'image/png', jpg: 'image/jpeg', css: 'text/css', webmanifest: 'application/manifest+json' };
-  srv = createServer((q, r) => { let u = decodeURIComponent(new URL(q.url, 'http://x').pathname); if (u.endsWith('/')) u += 'index.html'; const f = join(ROOT, u); if (!f.startsWith(ROOT) || !existsSync(f) || statSync(f).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': MIME[f.split('.').pop()] || 'application/octet-stream' }); r.end(readFileSync(f)); });
+  srv = createServer((q, r) => { let u; try { u = decodeURIComponent(new URL(q.url, 'http://x').pathname); } catch { r.writeHead(400); return r.end(); } if (u.endsWith('/')) u += 'index.html'; const f = join(ROOT, u); if (!(f === ROOT || f.startsWith(ROOT + sep)) || !existsSync(f) || statSync(f).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': MIME[f.split('.').pop()] || 'application/octet-stream' }); r.end(readFileSync(f)); });
   await new Promise(ok => srv.listen(0, '127.0.0.1', ok)); URL0 = `http://127.0.0.1:${srv.address().port}/`;
 }
 const PHASES = (process.argv[3] || 'load,perf,flows,play').split(',');
@@ -21,10 +21,11 @@ const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/M
 const PORT = 9300 + Math.floor(Math.random() * 500);
 const dir = mkdtempSync(join(tmpdir(), 'ra-chrome-'));
 const proc = spawn(CHROME, ['--headless=new', ...(process.platform === 'linux' ? ['--no-sandbox'] : []), `--remote-debugging-port=${PORT}`, `--user-data-dir=${dir}`, '--no-first-run', '--no-default-browser-check', '--autoplay-policy=no-user-gesture-required', '--mute-audio', 'about:blank'], { stdio: 'ignore' });
+proc.on('error', e => { console.log('Chrome non avviabile: ' + e.message); if (srv) srv.close(); process.exit(1); });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let page;
 for (let i = 0; i < 50 && !page; i++) { await sleep(200); try { const l = await (await fetch(`http://127.0.0.1:${PORT}/json/list`)).json(); page = l.find(t => t.type === 'page'); } catch (e) { } }
-if (!page) { console.log('Chrome non avviato'); process.exit(1); }
+if (!page) { console.log('Chrome non avviato'); try { proc.kill(); } catch {} if (srv) srv.close(); process.exit(1); }
 const ws = new WebSocket(page.webSocketDebuggerUrl);
 await new Promise(r => ws.onopen = r);
 let id = 0; const pend = new Map(), listeners = [];

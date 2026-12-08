@@ -217,7 +217,7 @@ const G = (() => {
     S = Object.assign(fresh(), clone(d)); if (!CH[S.ch]) { S.ch = 'c1'; S.scene = null; } if (S.scene && !SCENES[S.scene]) S.scene = null; // salvataggi vecchi o incompleti
     if (!S.scene && CH[S.ch].start && !Object.keys(S.done || {}).some(k => k.startsWith(S.ch + ':'))) S.scene = CH[S.ch].start; // autosalvataggio fatto durante l'intro
     if (S.scene && CH[S.ch].music) AUDIO.play(CH[S.ch].music);
-    closeOverlay(); if (S.bg) setBg(S.bg);
+    closeOverlay(); if (S.bg) setBg(S.bg); mapStale = true;
     if (S.scene) runScene(S.scene, S.node); else openMap();
   }
 
@@ -474,7 +474,7 @@ const G = (() => {
     const c = CH[id];
     if (!c) { overlay(`<h1>Continua...</h1><div class="card">Il capitolo <b>${id}</b> non è ancora disponibile in questa versione.</div><button class="btn" id="bk">Titolo</button>`); $('bk').onclick = () => { closeOverlay(); titleScreen(); }; return; }
     const prev = S.ch && S.ch !== id ? S.ch : id;
-    S.ch = id; S.node = null; S.mapAt = null; R.portrait = null; show('tb', false);
+    S.ch = id; S.node = null; S.mapAt = null; mapStale = true; R.portrait = null; show('tb', false);
     // se l'app va in background durante viaggio e cartello, la ripresa riparte dalla scena iniziale del capitolo
     S.scene = c.start; S.snap = null; S.snap = clone(S); autosave();
     { const ck = LS.get('chk', {}); ck[id] = Object.assign(clone(S.snap), { savedAt: Date.now() }); LS.set('chk', ck); } // punto di partenza del capitolo, per «Scegli capitolo» dopo il finale
@@ -498,11 +498,12 @@ const G = (() => {
   }
   function visibleNodes() { const c = CH[S.ch]; return c.map.nodes.filter(n => cond(n.req)); }
   const isDone = n => !!S.done[S.ch + ':' + n.id] && !n.repeat;
+  let mapStale = true; // la mappa va ricostruita a ogni avvio/caricamento di capitolo (porte, casse e nemici ripartono)
   function openMap(atNode) {
     runId++; cancelDialog(); const c = CH[S.ch]; S.scene = null; S.node = null; S.snap = null;
     R.mode = 'map'; R.portrait = null; R.pShown = null; show('tb', false); $('ch').innerHTML = ''; $('bt').innerHTML = '';
     setBg(c.map.bg); AUDIO.play(c.music || 'title'); AUDIO.sfx('map'); R.fadeTarget = 0;
-    const L0 = ROOMS.level, fresh = !L0 || L0.ch !== c || L0.W !== W || L0.H !== H;
+    const L0 = ROOMS.level, fresh = mapStale || !L0 || L0.ch !== c || L0.W !== W || L0.H !== H; mapStale = false;
     if (fresh) ROOMS.build(c, W, H);
     if (atNode) S.mapAt = atNode;
     if (S.mapAt || fresh) ROOMS.placeAt(S.mapAt || c.map.nodes.filter(n => cond(n.req)).sort((a, b) => b.y - a.y)[0]?.id);
@@ -923,7 +924,7 @@ const G = (() => {
       <button class="btn" id="tNew">Nuova partita</button>
       ${ends ? `<button class="btn" id="tNg">Nuova Partita+ <small>(mantieni livello e oggetti)</small></button>` : ''}
       <button class="btn small" id="tLoad">Carica</button>
-      ${ends && Object.keys(LS.get('chk', {})).length ? '<button class="btn small" id="tChap">Scegli capitolo</button>' : ''}
+      ${ends && Object.keys(LS.get('chk', {})).some(k => CH[k]) ? '<button class="btn small" id="tChap">Scegli capitolo</button>' : ''}
       <button class="btn small" id="tExtra">Finali (${ends}/7) e Opzioni</button></div>`);
     d.id = 'title'; o.appendChild(d); offBadge();
     const go = fn => () => { AUDIO.init(); AUDIO.sfx('choice'); fn(); };
@@ -936,7 +937,8 @@ const G = (() => {
       const ov = overlay(`<h1>Scegli capitolo</h1><div class="card" style="color:var(--dim);font-size:14px">Riparti dall'inizio di un capitolo con il gruppo, il livello e le scelte che avevi l'ultima volta che ci sei arrivato.</div>` + ids.map(k => `<button class="btn chap" data-c="${k}">Capitolo ${CH[k].num} · ${CH[k].title}<br><small style="color:var(--dim)">Liv. ${ck[k].lv} · ${new Date(ck[k].savedAt).toLocaleDateString('it-IT')}</small></button>`).join('') + '<button class="btn small" id="cx">Indietro</button>');
       ov.querySelectorAll('[data-c]').forEach(b => b.onclick = async () => {
         if (auto && !(await ask('Ripartire da questo capitolo? Il salvataggio automatico verrà sostituito (gli slot manuali restano).'))) return;
-        const k = b.dataset.c; S = Object.assign(fresh(), clone(ck[k])); delete S.ended; S.snap = null; closeOverlay(); LOG.length = 0; AUDIO.sfx('choice'); startChapter(k);
+        const k = b.dataset.c, diff = S && S.diff, pv = Object.keys(CH).find(x => CH[x].num === CH[k].num - 1);
+        S = Object.assign(fresh(), clone(ck[k])); delete S.ended; S.snap = null; if (diff) S.diff = diff; S.ch = pv || null; closeOverlay(); LOG.length = 0; AUDIO.sfx('choice'); startChapter(k);
       });
       $('cx').onclick = titleScreen;
     });
