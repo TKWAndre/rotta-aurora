@@ -97,6 +97,8 @@ const G = (() => {
   const P = { read: LS.get('read', {}), endings: LS.get('endings', {}), set: Object.assign({ speed: 28, music: .55, sfx: .8, auto: 1 }, LS.get('settings', {})) };
   const saveP = () => { LS.set('read', P.read); LS.set('endings', P.endings); LS.set('settings', P.set); };
   let S = null;
+  // i prezzi crescono con i capitoli (circa +30% a capitolo), come le ricompense in Lumen delle battaglie
+  const priceOf = k => Math.round(ITEMS[k].price * (1 + .3 * (((CH[S && S.ch] || {}).num || 1) - 1)) / 5) * 5;
   function fresh() { return { ch: 'c1', flags: {}, aff: {}, party: ['mira'], active: ['mira'], met: { mira: 1 }, lv: 1, xp: 0, hp: {}, mp: {}, items: { tonico: 3, etere: 1 }, money: 60, done: {}, lore: {}, scene: null, node: null, bg: 'black', time: 0, diff: 'normal', ng: 0, snap: null }; }
 
   // ---------- expression eval ----------
@@ -475,6 +477,7 @@ const G = (() => {
     S.ch = id; S.node = null; S.mapAt = null; R.portrait = null; show('tb', false);
     // se l'app va in background durante viaggio e cartello, la ripresa riparte dalla scena iniziale del capitolo
     S.scene = c.start; S.snap = null; S.snap = clone(S); autosave();
+    { const ck = LS.get('chk', {}); ck[id] = Object.assign(clone(S.snap), { savedAt: Date.now() }); LS.set('chk', ck); } // punto di partenza del capitolo, per «Scegli capitolo» dopo il finale
     const my = ++runId; R.intro = true; setTop();
     // travel map: the Libellula flies to the next island
     await showWorld(prev, id, true); if (my !== runId) { R.intro = false; return; }
@@ -544,8 +547,8 @@ const G = (() => {
   }
   function shop(n) {
     const draw = () => {
-      const o = overlay(`<h1>${n.name}</h1><div class="small-note">Lumen: <b style="color:var(--gold2)">${S.money}</b></div>` + n.stock.map(k => `<div class="card"><div class="row"><div><b>${ITEMS[k].name}</b> <small>(hai ${S.items[k] || 0})</small><br><small>${ITEMS[k].desc}</small></div><button class="btn small" style="width:auto;padding:9px 14px" data-k="${k}" ${S.money < ITEMS[k].price ? 'disabled' : ''}>${ITEMS[k].price}</button></div></div>`).join('') + `<button class="btn" id="shx">Esci</button>`);
-      o.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k; if (S.money < ITEMS[k].price) return AUDIO.sfx('deny'); S.money -= ITEMS[k].price; S.items[k] = (S.items[k] || 0) + 1; AUDIO.sfx('buy'); draw(); });
+      const o = overlay(`<h1>${n.name}</h1><div class="small-note">Lumen: <b style="color:var(--gold2)">${S.money}</b></div>` + n.stock.map(k => `<div class="card"><div class="row"><div><b>${ITEMS[k].name}</b> <small>(hai ${S.items[k] || 0})</small><br><small>${ITEMS[k].desc}</small></div><button class="btn small" style="width:auto;padding:9px 14px" data-k="${k}" ${S.money < priceOf(k) ? 'disabled' : ''}>${priceOf(k)}</button></div></div>`).join('') + `<button class="btn" id="shx">Esci</button>`);
+      o.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k; if (S.money < priceOf(k)) return AUDIO.sfx('deny'); S.money -= priceOf(k); S.items[k] = (S.items[k] || 0) + 1; AUDIO.sfx('buy'); draw(); });
       $('shx').onclick = () => { closeOverlay(); renderMapNodes(); autosave(); };
     };
     draw();
@@ -920,6 +923,7 @@ const G = (() => {
       <button class="btn" id="tNew">Nuova partita</button>
       ${ends ? `<button class="btn" id="tNg">Nuova Partita+ <small>(mantieni livello e oggetti)</small></button>` : ''}
       <button class="btn small" id="tLoad">Carica</button>
+      ${ends && Object.keys(LS.get('chk', {})).length ? '<button class="btn small" id="tChap">Scegli capitolo</button>' : ''}
       <button class="btn small" id="tExtra">Finali (${ends}/7) e Opzioni</button></div>`);
     d.id = 'title'; o.appendChild(d); offBadge();
     const go = fn => () => { AUDIO.init(); AUDIO.sfx('choice'); fn(); };
@@ -927,6 +931,15 @@ const G = (() => {
     $('tNew').onclick = go(async () => { if (auto && !(await ask('Iniziare una nuova partita? Il salvataggio automatico verrà sostituito (gli slot manuali restano).'))) return; newGame(); });
     if (ends) $('tNg').onclick = go(() => { const base = LS.get('ng_base', null) || auto || LS.get('save_1', null); newGame(base ? { lv: Math.max(base.lv, 1), items: base.items, money: base.money, ng: base.ng || 0 } : null); });
     $('tLoad').onclick = go(() => { let h = '<h1>Carica</h1>'; for (let i = 1; i <= 3; i++) { const sd = LS.get('save_' + i, null); h += `<div class="card">${describeSave(sd)}${sd ? `<button class="btn small" data-l="${i}">Carica</button>` : ''}</div>`; } const ov = overlay(h + '<button class="btn" id="lx">Indietro</button>'); ov.querySelectorAll('[data-l]').forEach(b => b.onclick = () => loadState(LS.get('save_' + b.dataset.l))); $('lx').onclick = titleScreen; });
+    if ($('tChap')) $('tChap').onclick = go(() => {
+      const ck = LS.get('chk', {}), ids = Object.keys(CH).filter(k => ck[k]).sort((a, b) => CH[a].num - CH[b].num);
+      const ov = overlay(`<h1>Scegli capitolo</h1><div class="card" style="color:var(--dim);font-size:14px">Riparti dall'inizio di un capitolo con il gruppo, il livello e le scelte che avevi l'ultima volta che ci sei arrivato.</div>` + ids.map(k => `<button class="btn chap" data-c="${k}">Capitolo ${CH[k].num} · ${CH[k].title}<br><small style="color:var(--dim)">Liv. ${ck[k].lv} · ${new Date(ck[k].savedAt).toLocaleDateString('it-IT')}</small></button>`).join('') + '<button class="btn small" id="cx">Indietro</button>');
+      ov.querySelectorAll('[data-c]').forEach(b => b.onclick = async () => {
+        if (auto && !(await ask('Ripartire da questo capitolo? Il salvataggio automatico verrà sostituito (gli slot manuali restano).'))) return;
+        const k = b.dataset.c; S = Object.assign(fresh(), clone(ck[k])); delete S.ended; S.snap = null; closeOverlay(); LOG.length = 0; AUDIO.sfx('choice'); startChapter(k);
+      });
+      $('cx').onclick = titleScreen;
+    });
     $('tExtra').onclick = go(() => { const ov = overlay(`<h1>Finali</h1>${endList()}${menuOptions()}<button class="btn" id="ex">Indietro</button>`); bindOptions(); $('ex').onclick = titleScreen; });
   }
   // stato offline (dal service worker)
