@@ -876,7 +876,7 @@ G.chapter({
         ]},
         {t:"Accettare la tazza: «Un sorso. Poi parliamo delle sue gabbie.»", aff:{kai:1}, then:[
           "@mira Un sorso, Ammiraglio. Poi parliamo delle sue gabbie.",
-          "Il tè è caldo e profuma di fiori che non crescono più da nessuna parte. Ne bevi metà. L'altra metà resta nella tazza, a raffreddarsi tra voi.",
+          "Il tè è caldo e profuma di fiori che non crescono più da nessuna parte. Ne bevi un sorso. Il resto rimane nella tazza, a raffreddarsi tra voi.",
           "@malachar:serious Pragmatica. Mi piace. Io ero così, alla sua età. Poi ho dovuto scegliere quali luci tenere accese.",
         ]},
       ]},

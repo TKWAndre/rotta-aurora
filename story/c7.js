@@ -863,7 +863,7 @@ G.chapter({
         "@otto Mani che amano. Ce l'ha detto la nonna, ce l'hanno detto le lapidi. Io non ho mani perfette. Ma ti voglio bene, testone di pietra. Quindi funzionerà.",
         {choice:[
           {t:"«Otto, cosa ti serve?»", aff:{otto:1}, then:["@mira Otto, cosa ti serve?"]},
-          {t:"«Fallo. Mi fido delle tue mani.»", aff:{otto:1, bram:1}, then:["@mira:serious Fallo, Otto. Mi fido delle tue mani.", "@otto:surprised ...Allora fidati fino in fondo."]},
+          {t:"«Fallo. Mi fido delle tue mani.»", aff:{otto:2}, then:["@mira:serious Fallo, Otto. Mi fido delle tue mani.", "@otto:surprised ...Allora fidati fino in fondo."]},
         ]},
         "@otto:serious La lampada, capitana. Tienimi la luce. Come stanotte.",
         "Sollevi la lanterna. Kai e Nuvola si mettono alla porta della sala macchine, a guardia.",
@@ -935,10 +935,10 @@ G.chapter({
         {choice:[
           {t:"«Ti prego... resta.»", aff:{bram:1}, then:[
             "@mira:hurt Bram... ti prego... resta.",
-            "@bram:sad Resto, piccola lampada. Nella nave. Nelle tue mani sul timone. Guarda bene, e vedrai che resto.",
+            "@bram:sad Resto, piccola lampada. Nella luce che porterai a Est. Guarda bene, e mi troverai.",
           ]},
-          {t:"«Te la porterò, l'alba. Te lo giuro.»", aff:{bram:1, kai:1}, then:[
-            "@mira:serious Te la porterò, Bram. L'alba. Fino in fondo. Te lo giuro.",
+          {t:"«La porterò io, l'alba. Te lo giuro.»", aff:{bram:1}, then:[
+            "@mira:serious La porterò io, Bram. L'alba. Fino in fondo. Te lo giuro.",
             "@bram:happy Lo so. Per questo posso andare tranquillo.",
           ]},
           {t:"Non dire niente. Stringergli la mano.", aff:{bram:1, nuvola:1}, then:[

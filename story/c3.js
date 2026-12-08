@@ -422,8 +422,8 @@ G.chapter({
       "@bram ...è già... sorto?",
       "Senti qualcosa spezzarsi dentro di te.",
       {choice:[
-        {t:"Dirgli la verità: «Non sorge da cento anni.»", aff:{bram:1}, then:["@mira:sad No. Non è sorto. Non sorge da cento anni."]},
-        {t:"Addolcirla: «Non ancora. Ma ci stiamo lavorando.»", aff:{bram:1, otto:1}, then:["@mira No. Non ancora. Sono cento anni che lo aspettiamo... ma non ci siamo ancora arresi."]},
+        {t:"Dirgli la verità: «Non sorge da cento anni.»", aff:{bram:1, kai:1}, then:["@mira:sad No. Non è sorto. Non sorge da cento anni."]},
+        {t:"Addolcire la verità: «Non ancora. Ma non ci siamo arresi.»", aff:{bram:1, otto:1}, then:["@mira:sad No. Non ancora. Sono cento anni che lo aspettiamo... ma non ci siamo arresi."]},
       ]},
       "L'automa rimane immobile per un tempo lunghissimo. Poi, con un rumore di pietra che si sgretola, alza una mano e si tocca il volto, come per assicurarsi di essere ancora lì.",
       "@bram:sad Cento anni. Per la pietra, un battito di ciglia. Per un fiore, cento inverni. Ho dormito... come la pietra. E il mondo ha aspettato... come un fiore.",

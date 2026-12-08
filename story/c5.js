@@ -734,8 +734,8 @@ G.chapter({
         {t:"«Ilse. Sono venuta a parlare, non a combattere.»", aff:{otto:1, nuvola:1}, then:[
           "@mira Ilse. Sono venuta a parlare, non a combattere.",
         ]},
-        {t:"«Ilse. Ridammi Nuvola.»", aff:{kai:1}, then:[
-          "@mira:serious Ilse. Ridammi Nuvola. Adesso.",
+        {t:"«Ilse. Nuvola resta con noi.»", aff:{kai:1}, then:[
+          "@mira:serious Ilse. Nuvola resta con noi. Non te la riprendi.",
         ]},
       ]},
       "La donna si irrigidisce. Il vetro sulle sue maniche smette di tintinnare.",
