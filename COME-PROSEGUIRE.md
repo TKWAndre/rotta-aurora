@@ -4,44 +4,45 @@ Note per riprendere il lavoro senza dover rileggere tutto il codice. Aggiornate 
 
 ## 1. Dove siamo
 
-La storia è completa e giocabile dall'inizio alla fine: 9 capitoli, 158 scene, 57 battaglie, 7 finali.
-`node tools/check.js` non trova riferimenti rotti. L'ultima pubblicazione è `aurora-20261120-164547`.
+La storia è completa e giocabile dall'inizio alla fine: 9 capitoli, 158 scene, 57 battaglie, 7 finali,
+circa 50.000 parole per percorso. L'ultima pubblicazione è `aurora-20261120-164547` (20 novembre 2026).
 
-**Attenzione:** questo repository contiene la versione web pubblicata. Il documento di design (GDD),
-la SPEC e gli strumenti di build e test originali sono sull'SSD di Andrea (`/Volumes/TKWDrive`), non qui.
-Se si modifica il gioco da qui e poi si ripubblica dall'SSD, le modifiche fatte qui vanno riportate là.
+Stato dei controlli all'8 dicembre:
+- `node tools/check.js`: nessun errore.
+- `node tools/validate.js`: 0 errori, 0 avvisi.
+- `node tools/simulate.js 500`: tutti e 7 i finali raggiunti, nessun problema.
 
-## 2. Come è fatta una scena
+L'ultimo lavoro fatto (20 novembre) è stata una revisione di coerenza della trama: la Lunga Notte dura cent'anni
+ovunque, la bussola di Élise ha un'unica origine (ago dalle Isole del Silenzio sessant'anni fa, cassa d'ottone
+regalata da Bram quarantun anni fa), Sable ha un fratello, Theo, la figlia di Ilse si chiama Lieve.
+Rispettare queste scelte nelle scene nuove.
 
-Ogni capitolo chiama `G.chapter({...})` con `id`, `num`, `title`, `subtitle`, `music`, `start` (scena iniziale),
-`map` (nodi e collegamenti), `npcs`, `enemies`, `battles`, `lore` e `scenes`.
+## 2. Dove sta il codice
 
-Una scena è una lista di passi, eseguiti in ordine:
+Fino all'8 dicembre la fonte era una cartella di lavoro sull'SSD di Andrea:
+`/Volumes/TKWDrive/Export sessioni Claude 2026-12-08/Cartelle di lavoro/scratch-2026-11-19-0e690c/game/`.
+Lì `tools/publish.sh` copiava il gioco in `dist/` (che era il clone di questo repository) e faceva il push.
+I file del gioco sull'SSD sono identici a quelli qui.
 
-| Passo | Effetto |
-| --- | --- |
-| `"testo"` | narrazione |
-| `"@kai:happy testo"` | battuta di un personaggio (espressioni: happy, sad, angry, surprised, serious, hurt) |
-| `"@elise[Lettera di Élise] testo"` | battuta con nome mostrato diverso |
-| `{bg:'lutece_night'}` | cambia sfondo (registro `BG` in `js/art.js`) |
-| `{music:'storm'}` / `{music:null}` | cambia o ferma la musica (`THEMES` in `js/audio.js`) |
-| `{sfx:'chime'}` | effetto sonoro (`sfxF` in `js/audio.js`) |
-| `{fx:'shake'}` | shake, flash, redflash, fadeout, fadein |
-| `{title:'…', sub:'…'}` | cartello a tutto schermo |
-| `{cine:'c7_bram'}` | cinematica da `story/cinematics.js` |
-| `{set:{flag:true}}` / `{add:{dark:1}}` | imposta o somma un flag |
-| `{aff:{kai:1}}` | affinità con un compagno |
-| `{join:'otto'}` / `{leave:'sable'}` | entra o esce dal gruppo |
-| `{item:'tonico', n:2}` / `{money:40}` / `{lore:'c1_notte'}` / `{heal:true}` | oggetti, Lumen, codex, cura |
-| `{battle:'c1_boss', lose:'scena'}` | battaglia; alla sconfitta si può riprovare (anche in modalità Storia); con `lose` compare anche «Ritirati», che porta a quella scena |
-| `{choice:[{t:'…', if:'…', set/add/aff, then:[…], go:'scena'}]}` | scelta; `if` la rende visibile solo se vera |
-| `{if:'…', then:[…], else:[…]}` | ramo condizionale |
-| `{go:'scena'}` / `{next:'c3'}` / `{ending:'prezzo_luce'}` | salta a una scena, al capitolo successivo o a un finale |
+Da adesso questo repository contiene tutto: gioco, `GDD.md`, `SPEC.md` e gli strumenti in `tools/`.
+**Conviene lavorare da una copia di questo repository** (`git clone`) invece che dalla cartella dell'SSD.
+Se si usa ancora la vecchia cartella, `tools/publish.sh` ora fa prima `git pull` in `dist/`,
+così non va in conflitto con le modifiche fatte su GitHub; ma le modifiche ai documenti e agli strumenti
+fatte qui non arrivano da sole sull'SSD.
 
-Le condizioni sono espressioni JavaScript con `f` (flag), `a` (affinità), `has('bram')` (è nel gruppo) e `lv` (livello).
-Un flag mai impostato vale 0. I nodi della mappa usano la stessa sintassi in `req`.
+## 3. Come scrivere o modificare una scena
 
-## 3. I finali
+Il formato completo è in `SPEC.md`: struttura di un capitolo, tutti i passi di una scena, le espressioni
+delle condizioni, i flag condivisi tra capitoli, gli ID di personaggi, sfondi, musiche, nemici e oggetti.
+La storia, i personaggi e i finali previsti sono in `GDD.md`.
+
+Due cose che `SPEC.md` non dice:
+- `{cine:'id'}` riproduce una cinematica da `story/cinematics.js`. Quelle `<capitolo>_intro` e `end_<finale>`
+  partono da sole all'inizio del capitolo e prima dei titoli del finale.
+- Una battaglia persa offre sempre «Riprova» e «Riprova (modalità Storia)»; con `lose:'scena'` compare anche
+  «Ritirati», che porta a quella scena.
+
+## 4. I finali, come sono davvero nel codice
 
 Si decidono nel capitolo 9 (`c9_finale` → `c9_furto` / `c9_patto` / `c9_tentazione` → `c9_scelta`):
 
@@ -55,17 +56,20 @@ Si decidono nel capitolo 9 (`c9_finale` → `c9_furto` / `c9_patto` / `c9_tentaz
 | Il Furto dell'Alba | Sable ha tradito e non è stata redenta |
 | La Notte Eterna | rifiutare il sacrificio di Nuvola, oppure perdere contro il Re Vuoto e ritirarsi |
 
-## 4. Prima di pubblicare
+Nella simulazione casuale «La Regina della Notte» esce molto più spesso degli altri e «Il Prezzo della Luce»
+più di rado. Con giocatori veri sarà diverso, ma vale la pena controllare quanto è facile accumulare oscurità.
 
-1. `node tools/check.js` deve finire con «Tutto a posto».
+## 5. Prima di pubblicare
+
+1. `node tools/check.js`, `node tools/validate.js` e `node tools/simulate.js 3000` senza errori.
 2. Se si aggiunge un file in `js/`, `story/` o `cine/`, va aggiunto anche in `index.html` (lista `FILES`) e in `sw.js`
-   (`CORE` o `EXTRA`). Il controllo lo segnala.
-3. Cambiare `const V` in `sw.js` con la data e l'ora del rilascio.
-4. Provarlo in locale (`python3 -m http.server 8000`) e su iPhone.
+   (`CORE` o `EXTRA`). `check.js` lo segnala.
+3. Provarlo in locale (`python3 -m http.server 8791`) e, se possibile, `node tools/regress.mjs` (serve Chrome su macOS).
+4. `sh tools/publish.sh`: cambia da solo `const V` in `sw.js`, fa commit e push. Gli iPhone si aggiornano alla prima apertura online.
 
-## 5. Idee per il futuro
+## 6. Idee per il futuro
 
-- Selezione del capitolo dal menu dopo aver finito il gioco.
-- Altre illustrazioni per le inquadrature che oggi usano solo lo sfondo disegnato (es. `c7_bram`, terza inquadratura dei finali).
-- Playtest e bilanciamento delle battaglie capitolo per capitolo.
-- Un test automatico che gioca una partita intera nel browser.
+- Selezione del capitolo dal menu dopo aver finito il gioco (oggi c'è Nuova Partita+, che riparte dal capitolo 1).
+- Bilanciare l'oscurità (vedi sezione 4) e la difficoltà delle battaglie capitolo per capitolo.
+- Altre illustrazioni con gli script in `tools/blender/` per le inquadrature che oggi usano solo lo sfondo disegnato.
+- Far girare `check.js`, `validate.js` e `simulate.js` in automatico su GitHub a ogni push.
