@@ -347,7 +347,7 @@ G.chapter({
       "@kai Cerca qualcosa che sembri una farfalla. E che misuri sette.",
       "@mira:angry Sette cosa?",
       "@kai:serious Sette farfalle, immagino.",
-      "Dopo un'ora di ricerche tra i relitti, la trovate: avvitata sulla caldaia di una vecchia chiatta, l'unica tra i rottami con le finestre illuminate e le tendine di pizzo alle oblò.",
+      "Dopo un'ora di ricerche tra i relitti, la trovate: avvitata sulla caldaia di una vecchia chiatta, l'unica tra i rottami con le finestre illuminate e le tendine di pizzo agli oblò.",
       "Sulla porta, una donna minuscola con una pipa e un ragazzino pieno di fuliggine vi osservano senza sorridere.",
       "@tosca Se cercate rottami, il cimitero è di là. Questa è una casa.",
       "@mira:sad Scusi, signora. Ci serve una valvola come quella sulla sua caldaia. La nostra nave non può volare senza.",
@@ -862,7 +862,7 @@ G.chapter({
           "@mira:sad ...Lo so anch'io, adesso.",
         ]},
         {t:'Taglia tu la catena.', set:{grinza_spared:false}, add:{dark:2}, aff:{otto:-2, kai:-1}, then:[
-          "Prendi il coltello da lampionaio dalla cintura. Lo stesso che usi per tagliare gli stoppini.",
+          "Prendi il coltello da lampionaia dalla cintura. Lo stesso che usi per tagliare gli stoppini.",
           "@grinza:hurt Cosa... cosa fai? Che cosa stai facendo?!",
           "@mira:angry Quello che avresti fatto tu.",
           {sfx:'hit'}, {sfx:'wind'},

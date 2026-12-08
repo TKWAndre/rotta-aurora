@@ -194,7 +194,7 @@ G.chapter({
       {music:'market'},
       "L'ultimo corista crolla senza un gemito. Anche cadendo, non fa rumore. Gli altri arretrano nell'ombra, e l'ombra se li beve.",
       "@otto Bene. Questa è la cosa più inquietante che abbia mai visto. E ho visto Grinza in vestaglia.",
-      "La bambina sbuca da dietro le gambe di Bram, o le tue, o di chiunque sia più vicino. Batte le mani.",
+      "La bambina sbuca da dietro le gambe di Bram, o dalle tue, o da quelle di chiunque sia più vicino. Batte le mani.",
       "@nuvola:happy Bravissimi! Bravissimi! Facciamolo di nuovo!",
       "@mira Magari no. Come ti chiami, piccola?",
       "@nuvola:surprised Chiamo? Io non chiamo nessuno. Io sono e basta.",
@@ -271,7 +271,7 @@ G.chapter({
         {t:'Mandare Nuvola a seguirla (lei la «sente»)', aff:{nuvola:1}, then:[
           "@mira Nuvola, tu la senti. Riesci a seguirla?",
           "@nuvola:happy Nuvola è una nuvola! Le nuvole vanno dappertutto!",
-          "La bambina si scioglie in una scia di nebbia e vola tra le funi. Gli altri le corrono dietro, inciampando fra cesti e galline.",
+          "La bambina si scioglie in una scia di nebbia e vola tra le funi. Le correte dietro, inciampando fra cesti e galline.",
           "@otto Questo è il momento più strano della mia vita. E l'ho detto anche cinque minuti fa!",
         ]},
         {t:'Chiudere le uscite con un piano di Otto', aff:{otto:1}, then:[

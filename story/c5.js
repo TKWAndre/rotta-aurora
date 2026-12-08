@@ -311,7 +311,7 @@ G.chapter({
           "@sable:surprised Oh. Questa sì che è una cartografa ambiziosa.",
           "Leggete. Segreti di persone senza volto: furti, tradimenti, amori finiti male, figli abbandonati. Uno dopo l'altro.",
           "@otto:sad Basta. Vi prego, basta. Mi sento sporca. Questa gente è venuta qui proprio perché nessuno sapesse.",
-          "Chiudi la cassetta. Ne sai molte più cose di prima. E non ti senti affatto meglio.",
+          "Chiudi la cassetta. Ora sai molte più cose di prima. E non ti senti affatto meglio.",
           "@sable È così che si sente una spia, tesoro. Benvenuta nel mestiere.",
         ]},
       ]},
