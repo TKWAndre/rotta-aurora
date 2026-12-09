@@ -937,7 +937,7 @@ const G = (() => {
       list.querySelectorAll('[data-on]').forEach(x => x.onclick = () => { const id = x.dataset.on, s = stats(id); if (k === 'tonico' || k === 'fenice') S.hp[id] = Math.min(s.hp, (S.hp[id] ?? s.hp) + s.hp * .5 | 0); if (k === 'etere') S.mp[id] = Math.min(s.mp, (S.mp[id] ?? s.mp) + s.mp * .5 | 0); S.items[k]--; AUDIO.sfx('heal'); openMenu('oggetti'); });
       $('cx').onclick = () => openMenu('oggetti');
     });
-    o.querySelectorAll('[data-save]').forEach(b => b.onclick = () => { saveSlot(b.dataset.save); openMenu('salva'); });
+    o.querySelectorAll('[data-save]').forEach(b => b.onclick = async () => { const n = b.dataset.save; if (LS.get('save_' + n, null) && !(await ask(`Sovrascrivere lo slot ${n}?`))) return; saveSlot(n); openMenu('salva'); });
     o.querySelectorAll('[data-load]').forEach(b => b.onclick = async () => { const d = LS.get('save_' + b.dataset.load, null); if (d && await ask('Caricare questa partita?')) { runId++; loadState(d); } });
     bindOptions();
   }
