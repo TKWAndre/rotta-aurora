@@ -113,12 +113,24 @@ const G = (() => {
   const cv = $('cv'), ctx = cv.getContext('2d');
   let W = 390, H = 844, DPR = 1;
   const R = { bg: null, bgPrev: null, bgFade: 0, portrait: null, pAlpha: 0, mode: 'title', shake: 0, flash: 0, flashCol: '#fff', fade: 0, fadeTarget: 0, enemies: [], pops: [], parts: [], map: null, t: 0, freeze: 0, pxN: 0, pOld: null };
-  function resize() {
-    DPR = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+  // nitidezza: a 3x il canvas coincide con i pixel dello schermo (blocchi netti); se il telefono fatica si torna a 2x e lo si ricorda
+  let dprCap = +(localStorage.getItem('ra_dprcap') || 3), slowF = [], slowW = 0, dprMode = '', dprSkip = 0;
+  function watchDpr(dt) {
+    if (DPR <= 2 || document.hidden) return;
+    if (R.mode !== dprMode) { dprMode = R.mode; dprSkip = 120; slowF.length = 0; } // dopo un cambio di modalità (caricamenti) si aspetta ~2 s
+    if (dprSkip > 0) { dprSkip--; return; }
+    if (dt <= 0 || dt > .3) return; // pausa o app in background: non conta
+    slowF.push(dt); if (slowF.length < 120) return;
+    const med = slowF.sort((a, b) => a - b)[60]; slowF.length = 0;
+    // mediana oltre ~27 fps per due finestre di fila: si torna a 2x (30 fps del risparmio energetico non bastano a farlo scattare)
+    if (med > 1 / 27) { if (++slowW >= 2) { dprCap = 2; try { localStorage.setItem('ra_dprcap', '2'); } catch (e) { } resize(true); } } else slowW = 0;
+  }
+  function resize(dprOnly) {
+    DPR = Math.min(dprCap, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight;
     cv.width = W * DPR; cv.height = H * DPR; ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     if (R.bg) R.bg = ART.prepare(R.bg.id, W, H, DPR);
-    R.bgPrev = null;
-    if (R.mode === 'map' && S) { ROOMS.build(CH[S.ch], W, H); ROOMS.placeAt(S.mapAt); renderMapNodes(); }
+    if (!dprOnly) R.bgPrev = null;
+    if (R.mode === 'map' && S && !dprOnly) { ROOMS.build(CH[S.ch], W, H); ROOMS.placeAt(S.mapAt); renderMapNodes(); } // cambio di sola nitidezza: la mappa resta com'è
     if (B) { layoutEnemies(); B.enemies.forEach((e, i) => { const d = $('eb' + i); if (d) { d.style.left = e.x + 'px'; d.style.top = barTop(e) + 'px'; d.style.width = ebW(); } }); }
   }
   function setBg(id) {
@@ -144,9 +156,10 @@ const G = (() => {
   }
   let last = performance.now();
   function frame(now) {
-    let dt = Math.min(.05, (now - last) / 1000); last = now;
+    const raw = (now - last) / 1000; let dt = Math.min(.05, raw); last = now;
     if (R.freeze > 0) { R.freeze -= dt; dt = 0; } // hit-stop
     R.t += dt; if (S && R.mode !== 'title') S.time += dt;
+    if (R.mode === 'map' || R.mode === 'scene' || R.mode === 'battle') watchDpr(raw);
     ctx.save();
     if (R.shake > 0) { const A = RM ? 0 : 18 * Math.pow(R.shake, 1.5); ctx.translate(Math.round(A * Math.sin(R.t * 55)), Math.round(A * Math.sin(R.t * 47 + 1))); R.shake *= Math.exp(-dt * 7); if (R.shake < .02) R.shake = 0; }
     if (R.bg) ART.drawBg(ctx, R.bg, R.t, dt);
@@ -496,7 +509,7 @@ const G = (() => {
     S.ch = id; S.node = null; S.mapAt = null; mapStale = true; $('ch').innerHTML = ''; if (prev !== id) healAll(); R.portrait = null; show('tb', false); // nuovo capitolo: si riparte in forze
     // se l'app va in background durante viaggio e cartello, la ripresa riparte dalla scena iniziale del capitolo
     S.scene = c.start; S.snap = null; S.snap = clone(S); autosave();
-    { const ck = LS.get('chk', {}); ck[id] = Object.assign(clone(S.snap), { savedAt: Date.now() }); LS.set('chk', ck); } // punto di partenza del capitolo, per «Scegli capitolo» dopo il finale
+    if (!S.ng) { const ck = LS.get('chk', {}); ck[id] = Object.assign(clone(S.snap), { savedAt: Date.now() }); LS.set('chk', ck); } // in Nuova Partita+ i punti di partenza della prima partita restano // punto di partenza del capitolo, per «Scegli capitolo» dopo il finale
     const my = ++runId; R.intro = true; setTop();
     // travel map: the Libellula flies to the next island
     await showWorld(prev, id, true); if (my !== runId) { R.intro = false; return; }
@@ -626,7 +639,7 @@ const G = (() => {
     return ARENA = { bg, W, H, c, px, th };
   }
   let SATv = null; const SAT = () => SATv ?? (SATv = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat')) || 0);
-  function barTop(e) { const px = Math.max(2, Math.round(Math.min(W, H) / 130)), sc = Math.round(px * (e.boss ? (W > H ? 1.6 : 2) : 1)); return Math.max(36 + SAT(), e.y + e.size * .5 - 32 * sc - 30); }
+  function barTop(e) { const px = Math.max(2, Math.round(Math.min(W, H) / 130)), sc = Math.round(px * (e.boss ? (W > H ? 1.6 : 2) : 1)); return Math.max(36 + SAT(), e.y + e.size * .5 - (e.look === 'boss_king' ? 39 : 32) * sc - 30); }
   function blit(img, x, y, sc, flip, alpha = 1) { ctx.save(); ctx.globalAlpha = alpha; ctx.imageSmoothingEnabled = false; ctx.translate(Math.round(x), Math.round(y)); if (flip) ctx.scale(-1, 1); ctx.drawImage(img, -img.width / 2 * sc, -img.height * sc, img.width * sc, img.height * sc); ctx.restore(); }
   function drawBattle(dt) {
     if (!B) return;
@@ -928,7 +941,7 @@ const G = (() => {
       list.querySelectorAll('[data-on]').forEach(x => x.onclick = () => { const id = x.dataset.on, s = stats(id); if (k === 'tonico' || k === 'fenice') S.hp[id] = Math.min(s.hp, (S.hp[id] ?? s.hp) + s.hp * .5 | 0); if (k === 'etere') S.mp[id] = Math.min(s.mp, (S.mp[id] ?? s.mp) + s.mp * .5 | 0); S.items[k]--; AUDIO.sfx('heal'); openMenu('oggetti'); });
       $('cx').onclick = () => openMenu('oggetti');
     });
-    o.querySelectorAll('[data-save]').forEach(b => b.onclick = () => { saveSlot(b.dataset.save); openMenu('salva'); });
+    o.querySelectorAll('[data-save]').forEach(b => b.onclick = async () => { const n = b.dataset.save; if (LS.get('save_' + n, null) && !(await ask(`Sovrascrivere lo slot ${n}?`))) return; saveSlot(n); openMenu('salva'); });
     o.querySelectorAll('[data-load]').forEach(b => b.onclick = async () => { const d = LS.get('save_' + b.dataset.load, null); if (d && await ask('Caricare questa partita?')) { runId++; loadState(d); } });
     bindOptions();
   }

@@ -44,7 +44,7 @@ G.chapter({
     c9_custode: { name:"Custode d'Ossidiana", lv:19, role:'tank', look:'golem', color:'#1c1c2a', skills:['guard','heavy','charge'] },
     c9_cavaliere: { name:'Cavaliere della Corona', lv:19, role:'fast', look:'samurai', color:'#3e2f5b', skills:['multi','strike','stun'] },
     c9_padre: { name:"L'Ombra del Padre", lv:20, role:'brute', look:'samurai', color:'#5c1f1f', skills:['heavy','multi','sweep','charge'] },
-    c9_cannone: { name:'Cannone Fantasma', lv:19, role:'brute', look:'mech', color:'#6b6f7a', skills:['heavy','sweep','charge'] },
+    c9_cannone: { name:'Cannone Brasse', lv:19, role:'brute', look:'mech', color:'#6b6f7a', skills:['heavy','sweep','charge'] },
     c9_re: { name:'Il Re Vuoto', lv:20, role:'boss', look:'boss_king', color:'#1a1026', skills:['drain','sweep','stun','charge'] },
   },
   battles: {
