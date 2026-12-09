@@ -114,19 +114,23 @@ const G = (() => {
   let W = 390, H = 844, DPR = 1;
   const R = { bg: null, bgPrev: null, bgFade: 0, portrait: null, pAlpha: 0, mode: 'title', shake: 0, flash: 0, flashCol: '#fff', fade: 0, fadeTarget: 0, enemies: [], pops: [], parts: [], map: null, t: 0, freeze: 0, pxN: 0, pOld: null };
   // nitidezza: a 3x il canvas coincide con i pixel dello schermo (blocchi netti); se il telefono fatica si torna a 2x e lo si ricorda
-  let dprCap = +(localStorage.getItem('ra_dprcap') || 3), slowT = 0, slowN = 0;
+  let dprCap = +(localStorage.getItem('ra_dprcap') || 3), slowF = [], slowW = 0, dprMode = '', dprSkip = 0;
   function watchDpr(dt) {
-    if (DPR <= 2 || document.hidden || dt <= 0 || dt > .3) return; // oltre .3 s = pausa o app in background: non conta
-    slowN++; slowT += dt; if (slowN < 120) return;
-    if (slowT / slowN > 1 / 40) { dprCap = 2; try { localStorage.setItem('ra_dprcap', '2'); } catch (e) { } resize(); }
-    slowN = 0; slowT = 0;
+    if (DPR <= 2 || document.hidden) return;
+    if (R.mode !== dprMode) { dprMode = R.mode; dprSkip = 120; slowF.length = 0; } // dopo un cambio di modalità (caricamenti) si aspetta ~2 s
+    if (dprSkip > 0) { dprSkip--; return; }
+    if (dt <= 0 || dt > .3) return; // pausa o app in background: non conta
+    slowF.push(dt); if (slowF.length < 120) return;
+    const med = slowF.sort((a, b) => a - b)[60]; slowF.length = 0;
+    // mediana oltre ~27 fps per due finestre di fila: si torna a 2x (30 fps del risparmio energetico non bastano a farlo scattare)
+    if (med > 1 / 27) { if (++slowW >= 2) { dprCap = 2; try { localStorage.setItem('ra_dprcap', '2'); } catch (e) { } resize(true); } } else slowW = 0;
   }
-  function resize() {
+  function resize(dprOnly) {
     DPR = Math.min(dprCap, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight;
     cv.width = W * DPR; cv.height = H * DPR; ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     if (R.bg) R.bg = ART.prepare(R.bg.id, W, H, DPR);
-    R.bgPrev = null;
-    if (R.mode === 'map' && S) { ROOMS.build(CH[S.ch], W, H); ROOMS.placeAt(S.mapAt); renderMapNodes(); }
+    if (!dprOnly) R.bgPrev = null;
+    if (R.mode === 'map' && S && !dprOnly) { ROOMS.build(CH[S.ch], W, H); ROOMS.placeAt(S.mapAt); renderMapNodes(); } // cambio di sola nitidezza: la mappa resta com'è
     if (B) { layoutEnemies(); B.enemies.forEach((e, i) => { const d = $('eb' + i); if (d) { d.style.left = e.x + 'px'; d.style.top = barTop(e) + 'px'; d.style.width = ebW(); } }); }
   }
   function setBg(id) {
