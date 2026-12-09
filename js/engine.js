@@ -113,8 +113,16 @@ const G = (() => {
   const cv = $('cv'), ctx = cv.getContext('2d');
   let W = 390, H = 844, DPR = 1;
   const R = { bg: null, bgPrev: null, bgFade: 0, portrait: null, pAlpha: 0, mode: 'title', shake: 0, flash: 0, flashCol: '#fff', fade: 0, fadeTarget: 0, enemies: [], pops: [], parts: [], map: null, t: 0, freeze: 0, pxN: 0, pOld: null };
+  // nitidezza: a 3x il canvas coincide con i pixel dello schermo (blocchi netti); se il telefono fatica si torna a 2x e lo si ricorda
+  let dprCap = +(localStorage.getItem('ra_dprcap') || 3), slowT = 0, slowN = 0;
+  function watchDpr(dt) {
+    if (DPR <= 2 || document.hidden || dt <= 0 || dt > .3) return; // oltre .3 s = pausa o app in background: non conta
+    slowN++; slowT += dt; if (slowN < 120) return;
+    if (slowT / slowN > 1 / 40) { dprCap = 2; try { localStorage.setItem('ra_dprcap', '2'); } catch (e) { } resize(); }
+    slowN = 0; slowT = 0;
+  }
   function resize() {
-    DPR = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+    DPR = Math.min(dprCap, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight;
     cv.width = W * DPR; cv.height = H * DPR; ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     if (R.bg) R.bg = ART.prepare(R.bg.id, W, H, DPR);
     R.bgPrev = null;
@@ -144,9 +152,10 @@ const G = (() => {
   }
   let last = performance.now();
   function frame(now) {
-    let dt = Math.min(.05, (now - last) / 1000); last = now;
+    const raw = (now - last) / 1000; let dt = Math.min(.05, raw); last = now;
     if (R.freeze > 0) { R.freeze -= dt; dt = 0; } // hit-stop
     R.t += dt; if (S && R.mode !== 'title') S.time += dt;
+    if (R.mode === 'map' || R.mode === 'scene' || R.mode === 'battle') watchDpr(raw);
     ctx.save();
     if (R.shake > 0) { const A = RM ? 0 : 18 * Math.pow(R.shake, 1.5); ctx.translate(Math.round(A * Math.sin(R.t * 55)), Math.round(A * Math.sin(R.t * 47 + 1))); R.shake *= Math.exp(-dt * 7); if (R.shake < .02) R.shake = 0; }
     if (R.bg) ART.drawBg(ctx, R.bg, R.t, dt);
