@@ -198,7 +198,7 @@ const PIX = (() => {
         break;
       case 'beast': P(-9, -10 - bob, 16, 6, dk); P(-9, -10 - bob, 16, 1, col); P(5, -13 - bob, 6, 6, dk); P(9, -11 - bob, 1, 1, col); P(-8, -4, 2, 4, dk); P(-3, -4 + bob, 2, 4, dk); P(1, -4, 2, 4, dk); P(5, -4 + bob, 2, 4, dk); P(-11, -11 - bob, 3, 1, dk); break;
       case 'wraith': for (let y = -24; y < -2; y++) { const w = Math.round(5 - Math.abs(y + 14) * .12 + (y > -8 ? Math.sin(y + fr) : 0)); P(-w, y - bob, w * 2, 1, y % 3 ? shade(col, -.2) : col); } P(-3, -20 - bob, 2, 2, '#fff'); P(1, -20 - bob, 2, 2, '#fff'); break;
-      case 'golem': case 'boss_king': P(-9, -24, 18, 20, '#4a4458'); P(-9, -24, 18, 2, '#6a6478'); P(-4, -20, 3, 2, col); P(1, -20, 3, 2, col); P(-12, -20 + bob, 4, 12, '#3a3448'); P(8, -20 - bob, 4, 12, '#3a3448'); P(-7, -4, 5, 4, '#2a2438'); P(2, -4, 5, 4, '#2a2438'); P(-2, -14, 4, 4, shade(col, -.2)); break;
+      case 'golem': P(-9, -24, 18, 20, '#4a4458'); P(-9, -24, 18, 2, '#6a6478'); P(-4, -20, 3, 2, col); P(1, -20, 3, 2, col); P(-12, -20 + bob, 4, 12, '#3a3448'); P(8, -20 - bob, 4, 12, '#3a3448'); P(-7, -4, 5, 4, '#2a2438'); P(2, -4, 5, 4, '#2a2438'); P(-2, -14, 4, 4, shade(col, -.2)); break;
       default: P(-5, -16, 10, 14, col);
     }
     return SPR[k] = outline(c);

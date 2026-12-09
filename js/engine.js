@@ -505,7 +505,7 @@ const G = (() => {
     S.ch = id; S.node = null; S.mapAt = null; mapStale = true; $('ch').innerHTML = ''; if (prev !== id) healAll(); R.portrait = null; show('tb', false); // nuovo capitolo: si riparte in forze
     // se l'app va in background durante viaggio e cartello, la ripresa riparte dalla scena iniziale del capitolo
     S.scene = c.start; S.snap = null; S.snap = clone(S); autosave();
-    { const ck = LS.get('chk', {}); ck[id] = Object.assign(clone(S.snap), { savedAt: Date.now() }); LS.set('chk', ck); } // punto di partenza del capitolo, per «Scegli capitolo» dopo il finale
+    if (!S.ng) { const ck = LS.get('chk', {}); ck[id] = Object.assign(clone(S.snap), { savedAt: Date.now() }); LS.set('chk', ck); } // in Nuova Partita+ i punti di partenza della prima partita restano // punto di partenza del capitolo, per «Scegli capitolo» dopo il finale
     const my = ++runId; R.intro = true; setTop();
     // travel map: the Libellula flies to the next island
     await showWorld(prev, id, true); if (my !== runId) { R.intro = false; return; }
@@ -635,7 +635,7 @@ const G = (() => {
     return ARENA = { bg, W, H, c, px, th };
   }
   let SATv = null; const SAT = () => SATv ?? (SATv = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat')) || 0);
-  function barTop(e) { const px = Math.max(2, Math.round(Math.min(W, H) / 130)), sc = Math.round(px * (e.boss ? (W > H ? 1.6 : 2) : 1)); return Math.max(36 + SAT(), e.y + e.size * .5 - 32 * sc - 30); }
+  function barTop(e) { const px = Math.max(2, Math.round(Math.min(W, H) / 130)), sc = Math.round(px * (e.boss ? (W > H ? 1.6 : 2) : 1)); return Math.max(36 + SAT(), e.y + e.size * .5 - (e.look === 'boss_king' ? 39 : 32) * sc - 30); }
   function blit(img, x, y, sc, flip, alpha = 1) { ctx.save(); ctx.globalAlpha = alpha; ctx.imageSmoothingEnabled = false; ctx.translate(Math.round(x), Math.round(y)); if (flip) ctx.scale(-1, 1); ctx.drawImage(img, -img.width / 2 * sc, -img.height * sc, img.width * sc, img.height * sc); ctx.restore(); }
   function drawBattle(dt) {
     if (!B) return;
