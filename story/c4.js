@@ -53,7 +53,7 @@ G.chapter({
   },
   lore: {
     c4_mercato: { title:'Il Mercato delle Lanterne', text:"Un bazar che non tocca mai terra: centinaia di chiatte legate fra loro con funi e ponti di corda, sospese su un banco di nubi calme. Si sposta col vento, e ogni notte attracca dove l'etere costa meno. Qui si compra tutto: luce, segreti, nomi nuovi. Le leggi sono tre: paga, sorridi, non chiedere da dove viene la merce." },
-    c4_coro: { title:'Il Coro Silente', text:"Culto nato dopo la Lunga Notte. I coristi fanno voto di silenzio e parlano solo in sussurri cantati. Venerano la Notte come una madre pietosa: «nel buio nessuno vede le nostre ferite». Spengono lampade, rompono specchi, e da qualche anno rapiscono chi, dicono, «brilla troppo»." },
+    c4_coro: { title:'Il Coro Silente', text:"Culto nato dopo la Lunga Notte. I coristi fanno voto di silenzio e parlano solo in sussurri cantati. Venerano la Notte come una madre pietosa: «nel buio nessuno vede le nostre ferite». Da sei anni, da quando la Madre li guida, sono molti di più. Spengono lampade, rompono specchi, e rapiscono chi, dicono, «brilla troppo»." },
     c4_lanterne: { title:'Lanterne Votive', text:"Nel Mercato ogni famiglia accende una lanterna per i propri morti e la appende sopra la bancarella. Se la lanterna si spegne, si dice che il morto abbia smesso di aspettare. Per questo i mercanti più ricchi pagano bambini perché le tengano accese tutta la notte." },
     c4_crisantemo: { title:'Il Crisantemo di Akatsuki', text:"Il sigillo dello Shōgunato di Akatsuki: un crisantemo a sedici petali su campo rosso lacca. Lo portano i samurai della Guardia del Palazzo. Si dice che chi lo indossa non possa mentire al proprio signore, e che chi lo abbandona non possa più tornare a casa." },
     c4_spiriti: { title:'Spiriti di Nube', text:"I vecchi marinai del cielo raccontano di bambini fatti di bruma che compaiono dove una nube ha visto troppa luce, molto tempo fa. Ridono, giocano, spariscono all'alba. Ma da cento anni non ci sono albe, e nessuno ne vede più uno." },
@@ -135,8 +135,8 @@ G.chapter({
           "Il pennello trema un poco. Le lettere vengono storte, ma sono tue. La fiamma si accende al primo colpo.",
           "@mira:sad Ciao, nonna. Sono arrivata più lontano di quanto pensassi. E tu lo sapevi, vero?",
           {if:"f.nonna_map", then:[
-            "Apri la mappa della nonna. Lì, in un angolo, una lanterna minuscola è disegnata a inchiostro. Accanto, una scritta: «Qui ho comprato la Bussola».",
-            "@mira:surprised Nonna... sei stata qui. Hai comprato la Bussola qui!",
+            "Apri la mappa della nonna. Lì, in un angolo, una lanterna minuscola è disegnata a inchiostro. Accanto, una scritta: «Qui ho comprato il vetro della Bussola».",
+            "@mira:surprised Nonna... sei stata qui. Hai comprato il vetro della Bussola qui!",
             {set:{c4_mappa_indizio:true}},
           ]},
         ]},
@@ -150,7 +150,7 @@ G.chapter({
         {t:"Chiedere a Kai se vuole accenderne una", then:[
           "@kai:serious No.",
           "@mira Nemmeno una? Per qualcuno di casa tua?",
-          "@kai Nessuno, a casa mia, è morto. Purtroppo.",
+          "@kai Nessuno di cui voglia parlare. Purtroppo.",
           "La frase cade come un sasso nel pozzo. Kai si allontana prima che tu possa chiedere altro.",
           {set:{c4_kai_freddo:true}},
         ]},
@@ -328,7 +328,7 @@ G.chapter({
       "@sable:serious Qualcuno che puoi immaginare. E che non voglio nominare in un posto con tante orecchie.",
       "@sable Ma poi è successo qualcosa. Ho tirato fuori la bussola per guardarla. E l'ago ha smesso di puntare a est. Si è voltato. Verso di lei.",
       "Sable indica Nuvola con il mento. La bambina si nasconde dietro di te, ma continua a sbirciare.",
-      "@sable E un'ora dopo, avevo il Coro Silente alle calcagna. Uomini senza voce che mi seguivano dappertutto. Persino nella vasca da bagno, e ti assicuro che non era uno spettacolo per loro.",
+      "@sable E dieci minuti dopo avevo il Coro Silente sui tetti. Uomini senza voce che mi seguono dappertutto. Di questo passo anche nella vasca da bagno, e ti assicuro che non sarebbe uno spettacolo per loro.",
       "@otto:surprised Il Coro ti segue perché hai la bussola?",
       "@sable:serious Il Coro segue la bussola perché la bussola indica lei. E lei la vogliono spegnere. Non so cosa sia, e francamente non voglio saperlo. So solo che questa cosa scotta.",
       "@mira E quindi vuoi restituirla. Per buon cuore.",
@@ -389,8 +389,8 @@ G.chapter({
     c4_ponte: [
       {bg:'night_market'}, {music:'tension'},
       "Il Ponte dei Ricercati è una passerella lunga e stretta che unisce il Mercato al Molo Est. Sulle corde, inchiodati come farfalle, centinaia di manifesti sventolano nel vento.",
-      "@otto:surprised Guardate! «Ricercata: Ottavia Brasse, disertrice, 3000 lumen»! Valgo tremila lumen! Mi sento lusingata e terrorizzata.",
-      "@sable:happy Io ne valgo cinquemila. Ma non lo dico per vantarmi. Lo dico perché è vero.",
+      "@otto:surprised Guardate! «Ricercata: Ottavia Brasse, disertrice, 5000 lumen»! Valgo cinquemila lumen! Mi sento lusingata e terrorizzata.",
+      "@sable:happy Io ne valgo diecimila. Ma non lo dico per vantarmi. Lo dico perché è vero.",
       {if:"f.grinza_spared", then:[
         "@mira Questo è nuovo. «Ricercato: ex Capitano Grinza, per vigliaccheria e debiti di gioco». L'Armata ha messo una taglia su di lui!",
         "@otto:happy Ah! Il karma ha un senso dell'umorismo meraviglioso.",
@@ -852,7 +852,7 @@ G.chapter({
           "@mira Ti ricordi com'era?",
           "@bram:sad Ricordo il colore. Un rosa che diventa oro. Un oro che diventa bianco. Ricordo il calore sulla pietra della mia schiena.",
           {if:"f.c3_core", then:[
-            "@bram Da quando mi avete dato il Nucleo di Riserva, i ricordi sono più nitidi. Come se qualcuno avesse pulito un vetro appannato.",
+            "@bram Da quando Otto porta con sé il Nucleo di Riserva, i ricordi sono più nitidi. Come se qualcuno avesse pulito un vetro appannato.",
             "@bram Stasera, quando la bambina ha brillato... ho sentito lo stesso calore. Non può essere. Eppure.",
             "@mira:surprised Lo stesso calore? Come l'alba?",
             "@bram Non chiedermi di dirlo ad alta voce. Le cose dette troppo presto si rompono, come il ghiaccio di primavera.",

@@ -467,6 +467,7 @@ G.chapter({
         "Kai gli chiude l'occhio buono. Poi prende la spada di legno e se la infila nella cintura, accanto alla katana.",
         {music:'akatsuki'},
       ]},
+      {if:"f.c8_viti", then:["Dai bastioni, lontano, arriva un rumore di canne che si inceppano, una dopo l'altra. La vite di Otto ha fatto il suo dovere."]},
       "Le porte del palazzo sono aperte. Dentro, il buio sembra respirare.",
       "@hotaru Andate. Il ponte lo teniamo noi. Andate e fatelo scendere da quel trono, principe. O non tornate.",
       {set:{c8_ponte:true}},
@@ -784,7 +785,7 @@ G.chapter({
           "@mira Le hai disegnate. Non le hai puntate. Non hai tirato tu la leva. C'è una differenza, Otto.",
           "@otto Lo so. Lo so che c'è. Ma a volte, di notte, non riesco a ricordare dove sta.",
         ]},
-        {t:'«Allora domani sabotiamole insieme.»', aff:{otto:2}, then:[
+        {t:'«Allora domani sabotiamole insieme.»', aff:{otto:2}, set:{c8_viti:true}, then:[
           "@mira Allora domani, prima del palazzo, passiamo dai bastioni e le sabotiamo. Tutte. Tu sai esattamente dove mettere le mani.",
           "Otto ti fissa. Poi una risata le esce dal naso, rumorosa, quasi un singhiozzo.",
           "@otto:happy Una vite. Basta togliere una vite dietro il tamburo, e la canna si inceppa al primo colpo. L'ho messa io, lì. Per sicurezza. Non l'ho mai detto a nessuno.",

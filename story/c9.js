@@ -45,7 +45,8 @@ G.chapter({
     c9_cavaliere: { name:'Cavaliere della Corona', lv:19, role:'fast', look:'samurai', color:'#3e2f5b', skills:['multi','strike','stun'] },
     c9_padre: { name:"L'Ombra del Padre", lv:20, role:'brute', look:'samurai', color:'#5c1f1f', skills:['heavy','multi','sweep','charge'] },
     c9_cannone: { name:'Cannone Brasse', lv:19, role:'brute', look:'mech', color:'#6b6f7a', skills:['heavy','sweep','charge'] },
-    c9_re: { name:'Il Re Vuoto', lv:20, role:'boss', look:'boss_king', color:'#1a1026', skills:['drain','sweep','stun','charge'] },
+    c9_re: { name:'Il Re Vuoto', lv:20, role:'boss', look:'boss_king', color:'#1a1026', skills:['drain','sweep','stun','charge'],
+      phase2: { name:'La Fame del Re', look:'boss_hunger', hp:.35, color:'#3a0a4a', skills:['drain','multi','sweep','charge','heavy'], pop:'Si rialza!', line:'La corona si spezza. Dal manto escono mille bocche: <b>La Fame del Re</b> si rialza!' } },
   },
   battles: {
     c9_patrol: { enemies:['c9_fame','c9_eco','c9_fame'], bg:'hollow_descent' },
@@ -355,7 +356,7 @@ G.chapter({
       "@bram ...Fratelli.",
       "Bram cammina tra loro lentamente. Tocca un braccio, una spalla, un volto senza occhi. La sua voce è un'eco di caverna.",
       "@bram Eravamo i Guardiani dell'Alba. Dovevamo proteggere il pozzo da cui sorgeva il sole. Quando il Re l'ha inghiottito, abbiamo combattuto. E abbiamo perso.",
-      "@bram Loro si sono addormentati qui. Io sono caduto nel Giardino. E ho dormito cent'anni, finché la tua bussola non mi ha svegliato, piccola fiamma.",
+      "@bram Loro si sono addormentati qui. Io sono caduto nel Giardino. E ho dormito per quasi cent'anni. Tua nonna mi svegliò troppo presto. La tua bussola ha finito il lavoro, piccola fiamma.",
       "@revuoto Guardiano. Vecchio amico. Sei stanco, vero? Mille anni a ricordare. Cent'anni a custodire colori che nessuno vede più.",
       "@revuoto Torna nella tua nicchia. Dormi con i tuoi fratelli. Non dovrai più ricordare niente. Non dovrai più avere paura di dimenticare.",
       "Una nicchia vuota, tra due guardiani, si illumina debolmente. Ha la forma esatta di Bram.",
@@ -907,7 +908,7 @@ G.chapter({
       "@sable:sad No, Mira. Tu potevi. Sulla Leviatano. Io ti avrei detto di sì, se me l'avessi chiesto meglio. Ma non l'hai fatto. E io non ho aspettato.",
       {choice:[
         {t:'«Sable. Non farlo.»', go:'c9_fin_tradimento'},
-        {t:'Strappale l\'Aurora con la forza del buio', if:"f.dark>=6", go:'c9_fin_regina'},
+        {t:'Strappale l\'Aurora con la forza del buio', if:"f.dark>=6", set:{c9_strappata:true}, go:'c9_fin_regina'},
         {t:'Lasciala andare', go:'c9_fin_tradimento'},
       ]},
     ],
@@ -1005,7 +1006,7 @@ G.chapter({
       "@mira Otto. Il Faro.",
       "@otto:happy Subito, capitana! Etere, tutto quello che ho! Non mi serve più niente per le bombe!",
       "@mira Kai.",
-      "Kai alza la spada. Il Taglio dell'Alba non taglia niente: si posa sulla sfera, piano, e le restituisce tutto l'oro che la lama ha raccolto lungo il viaggio.",
+      "Kai alza la spada. La lama, che brilla d'oro, non taglia niente: si posa sulla sfera, piano, e le restituisce tutto l'oro che la lama ha raccolto lungo il viaggio.",
       {if:"has('sable')", then:["Sable si toglie dal collo un ciondolo che nessuno le aveva mai visto: una piccola lanterna d'argento. L'unica cosa che non ha mai rubato. La posa accanto alle altre luci."]},
       "Il canto della Vedova scende come pioggia. I riflettori di Malachar si piegano tutti insieme verso il trono. Le lanterne dei ribelli, le anime liberate, ogni piccola luce del pozzo.",
       {if:"f.raiden_forgiven", then:["Raiden posa sulla sfera la lanterna di Nonna Ume. La fiamma passa da una luce all'altra come un bacio."]},
@@ -1153,6 +1154,7 @@ G.chapter({
 
     c9_fin_regina: [
       {music:'throne'},
+      {if:"f.c9_strappata", then:["La forza che hai dentro le strappa la sfera dal guanto. Sable cade all'indietro, il viso pieno di paura. Poi fugge nel buio, e non la vedi più."]},
       "Allunghi la mano. Le dita si chiudono intorno all'Aurora. È calda. È tua.",
       "@nuvola:hurt Mira... no...",
       "La premi contro il petto. La luce non oppone resistenza. Ti entra dentro come acqua in una spugna, come fuoco in un camino. Brucia. È meraviglioso.",

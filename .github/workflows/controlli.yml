@@ -1,0 +1,21 @@
+name: Controlli
+on:
+  push:
+  pull_request:
+jobs:
+  controlli:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Sintassi dei file JS
+        run: for f in js/*.js story/*.js sw.js; do node --check "$f" || exit 1; done
+      - name: Riferimenti della storia
+        run: node tools/check.js
+      - name: Validazione dei dati
+        run: node tools/validate.js
+      - name: Simulazione delle partite
+        run: node tools/simulate.js

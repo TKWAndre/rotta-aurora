@@ -71,11 +71,13 @@ Con oscurità ≥ 8 le cure di Mira sono più deboli e i suoi colpi più forti.
 
 ## 6. Idee per il futuro
 
-- Selezione del capitolo dal menu dopo aver finito il gioco (oggi c'è Nuova Partita+, che riparte dal capitolo 1).
-- Bilanciare l'oscurità (vedi sezione 4) e la difficoltà delle battaglie capitolo per capitolo.
-- Altre illustrazioni con gli script in `tools/blender/` per le inquadrature che oggi usano solo lo sfondo disegnato.
-- Prezzi dei negozi che crescono con il capitolo: verso la fine i Lumen avanzano.
-- Più scelte nelle scene lunghe senza decisioni.
-- Canvas a 3x sugli iPhone che lo supportano (oggi è limitato a 2x e il browser lo ingrandisce).
-- Cinematiche: dissolvenze tra inquadrature con doppia griglia di pixel; panoramiche orizzontali che partono ferme.
-- Far girare `check.js`, `validate.js` e `simulate.js` in automatico su GitHub a ogni push.
+Già fatte (dicembre 2026): Scegli capitolo dopo un finale, prezzi che crescono col capitolo, più scelte nelle scene lunghe,
+canvas a 3x con ritorno automatico a 2x, dissolvenze a retinatura e panoramiche che non si fermano al bordo nelle cinematiche,
+controlli automatici su GitHub (`.github/workflows/controlli.yml`), seconda fase del Re Vuoto (`phase2` nei nemici),
+modalità Difficile (si sblocca dopo il primo finale), soglia «✦ profondo» nei Legami (38, quella del finale del Rōnin),
+rilettura completa della trama con 25 incoerenze corrette.
+
+Restano:
+- Altre illustrazioni con gli script in `tools/blender/` per le inquadrature che oggi usano solo lo sfondo disegnato (serve Blender sul Mac).
+- Bilanciare l'oscurità (vedi sezione 4) capitolo per capitolo.
+- Da verificare nella trama: Pip e il fischietto di c1, il lasciapassare di Sorba, Fenn (la rilettura non li ha seguiti fino in fondo).

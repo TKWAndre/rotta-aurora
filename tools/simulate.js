@@ -68,3 +68,4 @@ for (let r = 0; r < runs; r++) {
 console.log('Parole totali (un percorso): ~' + words);
 console.log('Finali raggiunti su ' + runs + ' partite:', endings);
 console.log('Problemi:', Object.keys(problems).length ? problems : 'nessuno');
+if (Object.keys(problems).length) process.exitCode = 1; // il controllo automatico su GitHub fallisce se una simulazione trova problemi

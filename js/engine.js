@@ -29,7 +29,7 @@ const G = (() => {
   const END_HINT = { // indizi per i finali non ancora scoperti: dicono la direzione, non la ricetta
     alba_di_tutti: 'Nessuno lasciato indietro: compagni vicini, mani pulite, nessun patto con il nemico.',
     prezzo_luce: 'Alla fine, lasciar andare chi ami perché il sole torni per tutti.',
-    ronin_cartografa: 'Un legame più forte di ogni altro con chi porta la spada.',
+    ronin_cartografa: 'Un legame più forte di ogni altro con chi porta la spada: nei Legami, accanto al suo nome, comparirà ✦ profondo.',
     corona_ferro: "Un patto con l'Ammiraglio, mantenuto fino in fondo.",
     regina_notte: "Lasciare che l'oscurità cresca, e prendere l'Aurora per sé.",
     tradimento: 'Una ladra che tradisce, e che nessuno riporta indietro.',
@@ -391,7 +391,8 @@ const G = (() => {
     }
     return null;
   }
-  function applyAff(o) { for (const [k, v] of Object.entries(o)) { S.aff[k] = (S.aff[k] || 0) + v; if (v > 0) { toast(`<span style="color:#ff8aa8">♥ ${NAMES[k]} apprezza</span>`); AUDIO.sfx('love'); } else if (v < 0) toast(`<span style="color:#9aa">♡ ${NAMES[k]} non approva</span>`); } }
+  const DEEP = 38; // soglia dei legami che aprono un finale (Kai: il Rōnin e la Cartografa)
+  function applyAff(o) { for (const [k, v] of Object.entries(o)) { const old = S.aff[k] || 0; S.aff[k] = old + v; if (k === 'kai' && old < DEEP && S.aff[k] >= DEEP) setTimeout(() => toast(`<span style="color:#ffd27a">✦ Il legame con ${NAMES[k]} è profondo</span>`), 900); if (v > 0) { toast(`<span style="color:#ff8aa8">♥ ${NAMES[k]} apprezza</span>`); AUDIO.sfx('love'); } else if (v < 0) toast(`<span style="color:#9aa">♡ ${NAMES[k]} non approva</span>`); } }
   function fillActive() { S.party.forEach(id => { if (S.active.length < 4 && !S.active.includes(id)) S.active.push(id); }); if (!S.active.includes('mira')) S.active.unshift('mira'); }
   async function doFx(f) {
     switch (f) {
@@ -450,6 +451,19 @@ const G = (() => {
     const t = { u, tw, th }; CTEX.set(id, t); while (CTEX.size > 1) CTEX.delete(CTEX.keys().next().value); // solo l'inquadratura attuale
     return t;
   }
+  // dissolvenza a retinatura: ogni blocco di pixel è o della vecchia o della nuova inquadratura, mai metà e metà
+  let DM = null;
+  function ditherOut(prev, k) {
+    const b = pxK() * DPR, mw = Math.ceil(cv.width / b), mh = Math.ceil(cv.height / b);
+    if (!DM) { DM = { m: document.createElement('canvas'), t: document.createElement('canvas') }; }
+    const m = DM.m, t = DM.t; if (m.width !== mw || m.height !== mh) { m.width = mw; m.height = mh; }
+    if (t.width !== cv.width || t.height !== cv.height) { t.width = cv.width; t.height = cv.height; }
+    const mg = m.getContext('2d'); if (!DM.d || DM.d.width !== mw || DM.d.height !== mh) DM.d = mg.createImageData(mw, mh); const d = DM.d, a = d.data;
+    for (let y = 0, i = 3; y < mh; y++) for (let x = 0; x < mw; x++, i += 4) a[i] = BAYER[(y & 3) * 4 + (x & 3)] + .5 + ((x * 7 + y * 13) % 5) / 80 >= k ? 255 : 0;
+    mg.putImageData(d, 0, 0);
+    const tg = t.getContext('2d'); tg.globalCompositeOperation = 'copy'; tg.drawImage(prev, 0, 0); tg.globalCompositeOperation = 'destination-in'; tg.imageSmoothingEnabled = false; tg.drawImage(m, 0, 0, mw * b, mh * b); tg.globalCompositeOperation = 'source-over';
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.drawImage(t, 0, 0); ctx.restore();
+  }
   const zMean = s => { const c = s.cam || [[.5, .5, 1.08], [.5, .5, 1.0]]; return (c[0][2] + c[1][2]) / 2; };
   function drawCine(dt) {
     R.cineTex = false;
@@ -462,7 +476,10 @@ const G = (() => {
     ctx.save();
     if (im && im.complete && im.naturalWidth) {
       const sc = Math.max(W / im.naturalWidth, H / im.naturalHeight) * z, iw = im.naturalWidth * sc, ih = im.naturalHeight * sc;
-      let x = W / 2 - cx * iw, y = H / 2 - cy * ih; x = Math.min(0, Math.max(W - iw, x)); y = Math.min(0, Math.max(H - ih, y));
+      // estremi della panoramica riportati dentro l'immagine prima di interpolare: il movimento non resta fermo contro il bordo
+      const cl = (v, half) => Math.min(1 - half, Math.max(half, v)), hx = W / 2 / iw, hy = H / 2 / ih;
+      const qx = cl(cam[0][0], hx) + (cl(cam[1][0], hx) - cl(cam[0][0], hx)) * e, qy = cl(cam[0][1], hy) + (cl(cam[1][1], hy) - cl(cam[0][1], hy)) * e;
+      let x = W / 2 - qx * iw, y = H / 2 - qy * ih; x = Math.min(0, Math.max(W - iw, x)); y = Math.min(0, Math.max(H - ih, y));
       const tx = cineTex(im, s.img, zMean(s)); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'low'; ctx.drawImage(tx.u, x, y, iw, ih); R.cineTex = true; CS.grid = { x, y, T: iw / tx.tw };
     } else {
       const bg = CS.bgCache[s.bg || 'black'] || (CS.bgCache[s.bg || 'black'] = ART.prepare(s.bg || 'black', W, H, DPR));
@@ -493,7 +510,7 @@ const G = (() => {
     // passaggio dal nero solo all'inizio, al nero solo alla fine o con cut:'black'; tra le inquadrature dissolvenza incrociata
     const first = CS.i === 0, lastShot = CS.i === CS.shots.length - 1, el = R.t - CS.t0;
     const fin = first || s.cut === 'black' ? Math.min(1, el / .6) : 1, fout = lastShot || (CS.shots[CS.i + 1] || {}).cut === 'black' ? Math.min(1, (CS.dur - el) / .5) : 1;
-    if (CS.prev && !first && s.cut !== 'black' && R.t - CS.prevT < .7) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1 - EZ.smooth((R.t - CS.prevT) / .7); ctx.drawImage(CS.prev, 0, 0); ctx.restore(); }
+    if (CS.prev && !first && s.cut !== 'black' && R.t - CS.prevT < .8) ditherOut(CS.prev, EZ.smooth((R.t - CS.prevT) / .8));
     const a = 1 - Math.min(fin, fout); if (a > 0) { ctx.fillStyle = `rgba(0,0,0,${a})`; ctx.fillRect(0, 0, W, H); }
     // letterbox
     const bar = Math.round(H * (W > H ? .1 : .17) / pxK()) * pxK(); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, bar); ctx.fillRect(0, H - bar, W, bar);
@@ -530,6 +547,7 @@ const G = (() => {
   }
   function visibleNodes() { const c = CH[S.ch]; return c.map.nodes.filter(n => cond(n.req)); }
   const isDone = n => !!S.done[S.ch + ':' + n.id] && !n.repeat;
+  const tempBack = b => typeof b.storyTemp === 'string' ? b.storyTemp : 'normal'; // difficoltà da ripristinare dopo lo scontro in modalità Storia
   let battleStoryTemp = false; // «Riprova (modalità Storia)» vale solo per quello scontro (poi b.storyTemp)
   let mapStale = true; // la mappa va ricostruita a ogni avvio/caricamento di capitolo (porte, casse e nemici ripartono)
   function openMap(atNode) {
@@ -596,11 +614,11 @@ const G = (() => {
   // ---------- battle ----------
   let B = null;
   function enemyStats(def) {
-    const L = def.lv, r = ROLE[def.role] || {}; const easy = S.diff === 'story' ? .65 : 1;
+    const L = def.lv, r = ROLE[def.role] || {}; const easy = S.diff === 'story' ? .65 : 1, hard = S.diff === 'hard';
     const ng = 1 + S.ng * .15;
     return {
-      maxhp: Math.round((22 + 13 * L) * (def.role === 'boss' ? Math.min(9, 4.2 + .2 * L) : (r.hp || 1)) * easy * ng) /* boss: più leggeri all'inizio (cap.1 ×4.8), più resistenti in fondo (cap.9 ×8.2) */, atk: (7 + 2.6 * L) * (r.atk || 1) * easy * ng, def: (3 + 1.5 * L) * (r.def || 1),
-      mag: (7 + 2.6 * L) * (r.mag || 1) * easy * ng, spd: (7 + L) * (r.spd || 1), xp: Math.round((8 + 6 * L) * (def.role === 'boss' ? 6 : 1)), money: Math.round((4 + 2.2 * L) * (def.role === 'boss' ? 5 : 1))
+      maxhp: Math.round((22 + 13 * L) * (def.role === 'boss' ? Math.min(9, 4.2 + .2 * L) : (r.hp || 1)) * (def.phase2 ? .75 : 1) * (hard ? 1.3 : 1) * easy * ng) /* boss: più leggeri all'inizio (cap.1 ×4.8), più resistenti in fondo (cap.9 ×8.2) */, atk: (7 + 2.6 * L) * (r.atk || 1) * (hard ? 1.2 : 1) * easy * ng, def: (3 + 1.5 * L) * (r.def || 1),
+      mag: (7 + 2.6 * L) * (r.mag || 1) * (hard ? 1.2 : 1) * easy * ng, spd: (7 + L) * (r.spd || 1), xp: Math.round((8 + 6 * L) * (def.role === 'boss' ? 6 : 1)), money: Math.round((4 + 2.2 * L) * (def.role === 'boss' ? 5 : 1))
     };
   }
   function battle(bid, canLose, repeat) {
@@ -639,7 +657,13 @@ const G = (() => {
     return ARENA = { bg, W, H, c, px, th };
   }
   let SATv = null; const SAT = () => SATv ?? (SATv = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat')) || 0);
-  function barTop(e) { const px = Math.max(2, Math.round(Math.min(W, H) / 130)), sc = Math.round(px * (e.boss ? (W > H ? 1.6 : 2) : 1)); return Math.max(36 + SAT(), e.y + e.size * .5 - (e.look === 'boss_king' ? 39 : 32) * sc - 30); }
+  const eTall = e => e.look === 'boss_hunger' ? 41 : e.look === 'boss_king' ? 39 : 32; // altezza dello sprite in pixel d'arte (il Re Vuoto ha la corona)
+  function eScale(e) { // scala intera dello sprite; un boss alto si rimpicciolisce finché il nome sta sopra la testa
+    const px = Math.max(2, Math.round(Math.min(W, H) / 130)); let sc = Math.round(px * (e.boss ? (W > H ? 1.6 : 2) : 1) * (e.size > 150 && !e.boss ? 1.5 : 1));
+    if (e.boss) while (sc > px && e.y + e.size * .5 - eTall(e) * sc - 30 < 36 + SAT()) sc--;
+    return sc;
+  }
+  function barTop(e) { return Math.max(36 + SAT(), e.y + e.size * .5 - eTall(e) * eScale(e) - 30); }
   function blit(img, x, y, sc, flip, alpha = 1) { ctx.save(); ctx.globalAlpha = alpha; ctx.imageSmoothingEnabled = false; ctx.translate(Math.round(x), Math.round(y)); if (flip) ctx.scale(-1, 1); ctx.drawImage(img, -img.width / 2 * sc, -img.height * sc, img.width * sc, img.height * sc); ctx.restore(); }
   function drawBattle(dt) {
     if (!B) return;
@@ -647,7 +671,7 @@ const G = (() => {
     const fr = Math.floor(R.t * 6) % 4;
     B.enemies.forEach(e => {
       if (e.dead >= 1) return; if (e.hp <= 0) e.dead = Math.min(1, (e.dead || 0) + dt * 2.2); e.hurt = Math.max(0, e.hurt - dt * 3);
-      const sc = Math.round(px * (e.boss ? (W > H ? 1.6 : 2) : 1) * (e.size > 150 && !e.boss ? 1.5 : 1)), img = PIX.enemySprite(e.look, e.color || '#ff6a6a', fr), base = e.y + e.size * .5;
+      const sc = eScale(e), img = PIX.enemySprite(e.look, e.color || '#ff6a6a', fr), base = e.y + e.size * .5;
       // rinculo smorzato dopo il colpo e affondo verso il gruppo nel turno nemico
       const h = e.hitT != null ? R.t - e.hitT : 9, kb = RM || h > .6 ? 0 : 7 * Math.exp(-12 * h) * Math.sin(Math.min(h * 30, Math.PI)); // rinculo: spinta all'indietro e assestamento
       const lo = e.lungeT0 != null && !RM ? -lungeOff(R.t - e.lungeT0, 24) : 0, land = W > H;
@@ -657,6 +681,10 @@ const G = (() => {
         const k = Math.max(0, (e.dead - .25) / .75), sy = 1 - .8 * EZ.inQ(k), sx = 1 + .3 * EZ.inQ(k);
         ctx.save(); ctx.globalAlpha = 1 - k; ctx.imageSmoothingEnabled = false; ctx.translate(ex, ey); ctx.scale(-sx, sy); ctx.drawImage(img, -img.width / 2 * sc, -img.height * sc, img.width * sc, img.height * sc); ctx.restore();
         if (e.dead < .25) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; blit(img, ex, ey, sc, true, 1); ctx.restore(); }
+      } else if (e.riseT != null && R.t - e.riseT < 1.3 && !RM) { // seconda fase: si rialza dal buio, prima schiacciato e luminoso
+        const k = EZ.outC((R.t - e.riseT) / 1.3);
+        ctx.save(); ctx.globalAlpha = .3 + .7 * k; ctx.imageSmoothingEnabled = false; ctx.translate(ex, ey); ctx.scale(-(1.3 - .3 * k), .2 + .8 * k); ctx.drawImage(img, -img.width / 2 * sc, -img.height * sc, img.width * sc, img.height * sc); ctx.restore();
+        ctx.save(); ctx.globalCompositeOperation = 'lighter'; blit(img, ex, ey, sc, true, 1 - k); ctx.restore();
       } else blit(img, ex, ey, sc, true, 1);
       if (e.hurt > .6 && !e.dead) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; blit(img, ex, ey, sc, true, Math.min(1, (e.hurt - .6) * 2.5)); ctx.restore(); }
       if (e.charging && !RM && !e.dead) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; blit(img, ex, ey, sc, true, .35 + .25 * Math.sin(R.t * 25)); ctx.restore(); }
@@ -717,7 +745,7 @@ const G = (() => {
           await doAction(u, act);
         } else { B.actor = null; await enemyTurn(u); }
         updParty(); if (checkEnd()) return;
-        await wait(B.auto ? 150 : 250);
+        await wait((B.auto ? 150 : 250) + (B.hold || 0)); if (B) B.hold = 0;
       }
     }
   }
@@ -831,7 +859,7 @@ const G = (() => {
         case 'heavy': R.shake = .5; dealDmg(e, t, e.atk * 1.6); break;
         case 'multi': dealDmg(e, t, e.atk * .6); await bw(b0, 200); dealDmg(e, pickRand(alive(B.allies)) || t, e.atk * .6); break;
         case 'sweep': R.shake = .6; alive(B.allies).forEach(a => dealDmg(e, a, e.atk * .65)); break;
-        case 'drain': { const d = dealDmg(e, t, e.mag * .9, 'mag'); e.hp = Math.min(e.maxhp, e.hp + d * .5); break; }
+        case 'drain': { const d = dealDmg(e, t, e.mag * .9, 'mag'); if (e.hp > 0) e.hp = Math.min(e.maxhp, e.hp + d * .5); break; }
         case 'poison': if (dealDmg(e, t, e.atk * .6)) t.st.poison = 3; break;
         case 'stun': if (dealDmg(e, t, e.atk * .8) && Math.random() < .3) { t.st.stun = 1; popAt(t, 'Stordito', '#ffe066'); } break;
         case 'heal': { const amt = e.maxhp * .22; e.hp = Math.min(e.maxhp, e.hp + amt); popAt(e, '+' + Math.round(amt), '#7dffa0'); AUDIO.sfx('heal'); break; }
@@ -841,8 +869,20 @@ const G = (() => {
       updParty(); await bw(b0, 420);
     }
   }
+  // seconda fase: un nemico con phase2 non muore al primo colpo fatale, si rialza trasformato
+  function phaseShift() {
+    const e = B.enemies.find(x => x.hp <= 0 && !x.phased && ENEMIES[x.key]?.phase2); if (!e) return false;
+    const p = ENEMIES[e.key].phase2; e.phased = true;
+    e.hp = Math.round(e.maxhp * (p.hp || .4)); e.dead = 0; e.riseT = R.t; B.hold = 1500; e.st = {}; e.buf = {}; e.charging = false; e.armed = 0;
+    if (p.skills) e.skills = p.skills; if (p.color) e.color = p.color; if (p.look) e.look = p.look; if (p.atk) { e.atk *= p.atk; e.mag *= p.atk; }
+    if (p.name) { e.name = p.name; const d = $('eb' + B.enemies.indexOf(e)); if (d) d.firstElementChild.textContent = p.name; }
+    R.flash = .8; R.flashCol = p.flash || '#b04aff'; R.shake = .8; AUDIO.sfx('explosion');
+    popAt(e, p.pop || 'Si rialza!', '#ff6af0'); log(p.line || `<b>${e.name}</b> si rialza!`); updEnemyBars();
+    return true;
+  }
   function checkEnd() {
     if (!B) return true;
+    if (!alive(B.enemies).length && phaseShift()) return false;
     if (!alive(B.enemies).length) { finishBattle(true); return true; }
     if (!alive(B.allies).length) { finishBattle(false); return true; }
     return false;
@@ -858,8 +898,8 @@ const G = (() => {
       const xp = b.enemies.reduce((a, e) => a + e.xp, 0), money = Math.round(b.enemies.reduce((a, e) => a + e.money, 0) * (reps ? .3 : 1));
       const bonus = b.enemies[0] && b.enemies[0].lv > S.lv ? 1.4 : 1;
       // persist hp/mp
-      b.allies.forEach(a => { S.hp[a.id] = Math.max(1, Math.round(a.hp + (S.diff === 'story' ? a.maxhp : a.maxhp * .25))); S.mp[a.id] = Math.round(Math.min(a.maxmp, a.mp + a.maxmp * .25)); if (S.hp[a.id] > a.maxhp) S.hp[a.id] = a.maxhp; });
-      if (b.storyTemp) { S.diff = 'normal'; setTimeout(() => toast('Di nuovo in modalità Normale (cambiabile in Opzioni)'), 600); }
+      b.allies.forEach(a => { S.hp[a.id] = Math.max(1, Math.round(a.hp + (S.diff === 'story' ? a.maxhp : a.maxhp * (S.diff === 'hard' ? .1 : .25)))); S.mp[a.id] = Math.round(Math.min(a.maxmp, a.mp + a.maxmp * (S.diff === 'hard' ? .15 : .25))); if (S.hp[a.id] > a.maxhp) S.hp[a.id] = a.maxhp; });
+      if (b.storyTemp) { S.diff = tempBack(b); setTimeout(() => toast(`Di nuovo in modalità ${DIFF_N[S.diff]} (cambiabile in Opzioni)`), 600); }
       S.money += money; const lv0 = S.lv, xp0 = 100 * S.xp / xpNeed(S.lv); gainXp(Math.round(xp * bonus));
       let drop = ''; if (Math.random() < (reps ? .1 : .3)) { const it = pickRand(['tonico', 'tonico', 'etere', 'bomba', 'fenice']); S.items[it] = (S.items[it] || 0) + 1; drop = `<br>Trovato: <b>${ITEMS[it].name}</b>`; }
       if (S.lv > lv0) AUDIO.sfx('levelup');
@@ -869,9 +909,9 @@ const G = (() => {
       closeOverlay(); R.mode = 'scene'; B = null; cv.onclick = null; AUDIO.play(b.prevMusic); b.resolve('win');
     } else {
       const o = overlay(`<div class="defeat endbox"><h1>Sconfitta</h1><div class="card">La notte si richiude su di voi... ma il viaggio non è finito.</div><button class="btn" id="rt">Riprova</button><button class="btn small" id="rte">Riprova (modalità Storia)</button>${b.canLose ? '<button class="btn small" id="rtx">Ritirati</button>' : ''}</div>`);
-      const retry = (st) => { closeOverlay(); S.hp = b.pre.hp; S.mp = b.pre.mp; S.items = b.pre.items; B = null; battleStoryTemp = !!st; battle(b.bid, b.canLose, b.repeat).then(b.resolve); battleStoryTemp = false; };
-      $('rt').onclick = () => { if (b.storyTemp) S.diff = 'normal'; retry(false); }; $('rte').onclick = () => { const t = b.storyTemp || S.diff !== 'story'; S.diff = 'story'; toast('Modalità Storia per questo scontro'); retry(t); };
-      if (b.canLose) $('rtx').onclick = async () => { if (b.retreating) return; b.retreating = true; if (!(await ask('Ritirarti? La storia proseguirà da questa sconfitta, e può cambiare il finale.'))) { b.retreating = false; return; } if (b.storyTemp) S.diff = 'normal'; closeOverlay(); S.hp = b.pre.hp; S.mp = b.pre.mp; S.party.forEach(id => { if (!(S.hp[id] > 0)) S.hp[id] = 1; }); B = null; cv.onclick = null; AUDIO.play(b.prevMusic); b.resolve('lose'); };
+      const retry = (st) => { closeOverlay(); S.hp = b.pre.hp; S.mp = b.pre.mp; S.items = b.pre.items; B = null; battleStoryTemp = st || false; battle(b.bid, b.canLose, b.repeat).then(b.resolve); battleStoryTemp = false; };
+      $('rt').onclick = () => { if (b.storyTemp) S.diff = tempBack(b); retry(false); }; $('rte').onclick = () => { const t = b.storyTemp || (S.diff !== 'story' && S.diff); S.diff = 'story'; toast('Modalità Storia per questo scontro'); retry(t); };
+      if (b.canLose) $('rtx').onclick = async () => { if (b.retreating) return; b.retreating = true; if (!(await ask('Ritirarti? La storia proseguirà da questa sconfitta, e può cambiare il finale.'))) { b.retreating = false; return; } if (b.storyTemp) S.diff = tempBack(b); closeOverlay(); S.hp = b.pre.hp; S.mp = b.pre.mp; S.party.forEach(id => { if (!(S.hp[id] > 0)) S.hp[id] = 1; }); B = null; cv.onclick = null; AUDIO.play(b.prevMusic); b.resolve('lose'); };
     }
   }
 
@@ -911,7 +951,7 @@ const G = (() => {
   const BIO = { kai: 'Rōnin di Akatsuki. Lingua tagliente, lama più tagliente.', otto: 'Meccanica geniale, ex-ingegnera dell\'Armata.', bram: 'Automa guardiano del Giardino dei Giganti.', nuvola: 'Bambina-spirito fatta di nube.', sable: 'Ladra elegante. Non fidarti. O forse sì.' };
   function menuBonds() {
     const ids = ['kai', 'otto', 'bram', 'nuvola', 'sable'].filter(id => S.met[id]);
-    return `<h1>Legami</h1>` + (ids.length ? ids.map(id => { const v = Math.max(0, Math.min(10, (S.aff[id] || 0) / 4)); /* le affinità della storia arrivano a ~40: 5 cuori = 40 */ return `<div class="card"><div class="row"><b>${NAMES[id]}</b><span class="hearts">${'♥'.repeat(Math.round(v / 2))}${'♡'.repeat(5 - Math.round(v / 2))}</span></div><small>${BIO[id]}${S.party.includes(id) ? '' : ' <i>(non è con voi)</i>'}</small></div>`; }).join('') : '<div class="card">Nessun legame... ancora.</div>') +
+    return `<h1>Legami</h1>` + (ids.length ? ids.map(id => { const v = Math.max(0, Math.min(10, (S.aff[id] || 0) / 4)); /* le affinità della storia arrivano a ~40: 5 cuori = 40 */ return `<div class="card"><div class="row"><b>${NAMES[id]}${id === 'kai' && (S.aff[id] || 0) >= DEEP ? ' <span style="color:#ffd27a;font-weight:normal">✦ profondo</span>' : ''}</b><span class="hearts">${'♥'.repeat(Math.round(v / 2))}${'♡'.repeat(5 - Math.round(v / 2))}</span></div><small>${BIO[id]}${S.party.includes(id) ? '' : ' <i>(non è con voi)</i>'}</small></div>`; }).join('') : '<div class="card">Nessun legame... ancora.</div>') +
       (S.flags.dark ? `<div class="card"><div class="row"><b style="color:#c08aff">Oscurità</b><span style="color:#c08aff">${'◆'.repeat(Math.min(10, S.flags.dark))}</span></div><small>Le scelte crudeli lasciano un segno.</small></div>` : '');
   }
   function menuItems() {
@@ -929,7 +969,7 @@ const G = (() => {
   }
   function menuOptions() {
     return `<h1>Opzioni</h1><div class="card">Velocità testo<input type="range" min="10" max="70" value="${P.set.speed}" id="oSp"></div><div class="card">Velocità Auto<input type="range" min=".5" max="2.5" step=".1" value="${P.set.auto}" id="oAu"></div><div class="card">Musica<input type="range" min="0" max="1" step=".05" value="${P.set.music}" id="oMu"></div><div class="card">Effetti<input type="range" min="0" max="1" step=".05" value="${P.set.sfx}" id="oSf"></div>
-      ${S ? `<div class="card"><div class="row"><span>Difficoltà</span><button class="btn small" style="width:auto;margin:0;padding:8px 14px" id="oDf">${S.diff === 'story' ? 'Storia (facile)' : 'Normale'}</button></div></div>` : ''}
+      ${S ? `<div class="card"><div class="row"><span>Difficoltà</span><button class="btn small" style="width:auto;margin:0;padding:8px 14px" id="oDf">${DIFF_N[S.diff] || 'Normale'}</button></div></div>` : ''}
       <div class="small-note">Se non senti audio su iPhone, controlla che l'interruttore silenzioso sia disattivato.</div>`;
   }
   function bindMenu(tab, o) {
@@ -951,7 +991,7 @@ const G = (() => {
     $('oAu').oninput = () => { P.set.auto = +$('oAu').value; saveP(); };
     $('oMu').oninput = () => { P.set.music = +$('oMu').value; AUDIO.setVol(P.set.music, P.set.sfx); saveP(); };
     $('oSf').oninput = () => { P.set.sfx = +$('oSf').value; AUDIO.setVol(P.set.music, P.set.sfx); AUDIO.sfx('select'); saveP(); };
-    const df = $('oDf'); if (df) df.onclick = () => { S.diff = S.diff === 'story' ? 'normal' : 'story'; df.textContent = S.diff === 'story' ? 'Storia (facile)' : 'Normale'; };
+    const df = $('oDf'); if (df) df.onclick = () => { const ls = hardOk() ? ['story', 'normal', 'hard'] : ['story', 'normal']; S.diff = ls[(ls.indexOf(S.diff) + 1) % ls.length]; df.textContent = DIFF_N[S.diff]; };
   }
 
   // ---------- title ----------
@@ -971,7 +1011,7 @@ const G = (() => {
     const go = fn => () => { AUDIO.init(); AUDIO.sfx('choice'); fn(); };
     if (auto) $('tCont').onclick = go(() => loadState(auto));
     $('tNew').onclick = go(async () => { if (auto && !(await ask('Iniziare una nuova partita? Il salvataggio automatico verrà sostituito (gli slot manuali restano).'))) return; newGame(); });
-    if (ends) $('tNg').onclick = go(() => { const base = LS.get('ng_base', null) || auto || LS.get('save_1', null); newGame(base ? { lv: Math.max(base.lv, 1), items: base.items, money: base.money, ng: base.ng || 0 } : null); });
+    if (ends) $('tNg').onclick = go(async () => { const base = LS.get('ng_base', null) || auto || LS.get('save_1', null); const hard = base ? await ask('Giocare la Nuova Partita+ in <b>Difficile</b>?<br><small>Nemici più forti, meno cure dopo ogni battaglia. Puoi cambiarla in Opzioni.</small>') : false; newGame(base ? { lv: Math.max(base.lv, 1), items: base.items, money: base.money, ng: base.ng || 0 } : null, hard); });
     $('tLoad').onclick = go(() => { let h = '<h1>Carica</h1>'; for (let i = 1; i <= 3; i++) { const sd = LS.get('save_' + i, null); h += `<div class="card">${describeSave(sd)}${sd ? `<button class="btn small" data-l="${i}">Carica</button>` : ''}</div>`; } const ov = overlay(h + '<button class="btn" id="lx">Indietro</button>'); ov.querySelectorAll('[data-l]').forEach(b => b.onclick = () => loadState(LS.get('save_' + b.dataset.l))); $('lx').onclick = titleScreen; });
     if ($('tChap')) $('tChap').onclick = go(() => {
       const ck = LS.get('chk', {}), ids = Object.keys(CH).filter(k => ck[k]).sort((a, b) => CH[a].num - CH[b].num);
@@ -994,8 +1034,10 @@ const G = (() => {
     b.textContent = !OFF ? 'Preparazione per l\'offline…' : OFF.err ? 'Offline non disponibile' : OFF.cached >= OFF.total ? '✓ Pronto per giocare offline' : `Download per l'offline: ${OFF.cached}/${OFF.total}`;
     b.style.cssText = 'font-size:12px;text-align:center;margin-top:6px;color:' + (OFF && !OFF.err && OFF.cached >= OFF.total ? '#8fe3b0' : 'var(--dim)');
   }
-  function newGame(ng) {
-    S = fresh(); if (ng) { S.lv = ng.lv; S.items = Object.assign({}, ng.items); S.money = ng.money; S.ng = Math.min(3, (ng.ng || 0) + 1); }
+  const DIFF_N = { story: 'Storia (facile)', normal: 'Normale', hard: 'Difficile' };
+  const hardOk = () => !!(S && S.ng) || Object.keys(P.endings || {}).length > 0; // Difficile si sblocca dopo il primo finale
+  function newGame(ng, hard) {
+    S = fresh(); if (ng) { S.lv = ng.lv; S.items = Object.assign({}, ng.items); S.money = ng.money; S.ng = Math.min(3, (ng.ng || 0) + 1); if (hard) S.diff = 'hard'; }
     healAll(); closeOverlay(); LOG.length = 0;
     startChapter('c1');
   }
@@ -1025,7 +1067,7 @@ const G = (() => {
     addEventListener('pointerdown', () => { if (R.mode !== 'title') AUDIO.init(); }, { capture: true, passive: true });
     // debug hooks
     ART.setChapter(() => S && S.ch); ART.setNpcs(NPCS);
-    window.__G = { get S() { return S; }, openMapAt: (ch) => { S.ch = ch; openMap(); }, CH, SCENES, runScene: (id) => runScene(id, null), startChapter, newGame, fresh: () => { S = fresh(); healAll(); }, openMap, battle, gainXp, healAll, get R() { return R; }, visible: () => visibleNodes(), isDone: n => isDone(n), enter: id => { const n = CH[S.ch].map.nodes.find(x => x.id === id); if (n) enterNode(n, isDone(n)); }, playCine, CINE };
+    window.__G = { get S() { return S; }, openMapAt: (ch) => { S.ch = ch; openMap(); }, CH, SCENES, runScene: (id) => runScene(id, null), startChapter, newGame, fresh: () => { S = fresh(); healAll(); }, openMap, battle, gainXp, healAll, get R() { return R; }, visible: () => visibleNodes(), isDone: n => isDone(n), enter: id => { const n = CH[S.ch].map.nodes.find(x => x.id === id); if (n) enterNode(n, isDone(n)); }, playCine, CINE, get B() { return B; } };
   }
   return { chapter, boot, cine, ending: () => { } };
 })();

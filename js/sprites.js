@@ -290,6 +290,13 @@
         ball(0, -29 - bob, 4, 4, D, 1); px(-2, -29 - bob, '#f0dcff'); px(2, -29 - bob, '#f0dcff');
         rect(-4, -34 - bob, 9, 2, G[2]); px(-4, -36 - bob, G[3]); px(-4, -35 - bob, G[3]); px(0, -37 - bob, G[4]); px(0, -36 - bob, G[3]); px(0, -35 - bob, G[3]); px(4, -35 - bob, G[2]); px(3, -34 - bob, D[1]);
         break; }
+      case 'boss_hunger': { // seconda fase: la corona in pezzi che galleggiano, il manto più largo e pieno di bocche
+        const D = ramp('#3a1450'), G = ramp('#c9a24a');
+        for (let y = -30; y < 0; y++) { const w = 5.5 + (y + 30) * .37 + Math.sin(y * 1.1 + fr * 1.7) * 1; for (let x = -Math.round(w); x <= Math.round(w); x++) px(x, y - (y < -8 ? bob : 0), tone(D, .7 - x / (w * 2.4) - (y + 30) / 70, x, y)); }
+        [[-7, -17], [5, -13], [-2, -8], [8, -21], [-9, -5], [3, -23], [9, -6], [-5, -24]].forEach(([x, y], i) => { const yy = y - (y < -8 ? bob : 0), open = (i + fr) % 2; px(x, yy, '#ff8a9a'); px(x + 2, yy, '#ff8a9a'); rect(x, yy + 2, 3, open ? 2 : 1, '#14040e'); });
+        ball(0, -29 - bob, 4, 4, D, 1); px(-2, -29 - bob, '#ff5a6a'); px(2, -29 - bob, '#ff5a6a');
+        const f = fr % 2; rect(-7, -36 - bob - f, 3, 1, G[2]); px(-7, -37 - bob - f, G[3]); rect(5, -35 - bob + f, 3, 1, G[2]); px(7, -36 - bob + f, G[3]); px(0, -38 - bob - f, G[4]);
+        break; }
       case 'golem': { const St = ramp('#4a4458'); box(-10, -32, 20, 22, 4, St); ball(-4, -24, 2, 1.4, C, 1); ball(4, -24, 2, 1.4, C, 1); [[-14, bob], [10, -bob]].forEach(([x, s]) => box(x, -28 + s, 5, 14, 2, St)); [[-8], [3]].forEach(([x]) => box(x, -10, 6, 8, 1, ramp('#3a3448'))); for (let i = 0; i < 6; i++) px(-6 + i * 2, -16 + (i % 2), C[3]); break; }
       case 'moth': { const y = -22 - bob * 2, flap = fr % 2 ? 1 : 0; for (let i = 0; i < 2; i++) { const sx = i ? 1 : -1; for (let yy = -6 + flap; yy <= 5 - flap; yy++) for (let xx = 1; xx <= 11 - Math.abs(yy) * .6; xx++) px(sx * (xx + 1), y + yy, tone(C, .75 - xx / 16 - (yy > 0 ? .2 : 0), xx, yy)); px(sx * 6, y - 2, C[4]); px(sx * 7, y - 2, '#1a1020'); px(sx * 5, y + 3, C[0]); } for (let yy = -5; yy < 7; yy++) { px(0, y + yy, M[yy < 0 ? 3 : 2]); px(1, y + yy, M[1]); } px(-1, y - 7, M[3]); px(-2, y - 8, M[3]); px(2, y - 7, M[3]); px(3, y - 8, M[3]); for (let i = 0; i < 4; i++) px(((i * 7) % 9) - 4, y + 9 + i * 2 + bob, C[3]); break; }
       case 'spark': { const y = -20 - bob * 2; ball(0, y, 5, 5, C, 1); px(-1, y - 1, '#ffffff'); px(0, y - 1, '#ffffff'); [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([dx, dy], i) => { let x = 0, yy = 0; for (let j = 0; j < 6; j++) { x += dx * (j % 2 ? 1 : 2); yy += dy * (j % 2 ? 2 : 1); px(x + dx * 4, y + yy + dy * 4, C[(j + fr) % 2 ? 4 : 3]); } }); px(-2, y + 1, '#1a1020'); px(2, y + 1, '#1a1020'); break; }
