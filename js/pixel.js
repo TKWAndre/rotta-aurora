@@ -90,6 +90,7 @@ const PIX = (() => {
   const SPR = {};
   function charSprite(key, L, dir, fr) {
     const k = key + '|' + dir + '|' + fr; if (SPR[k]) return SPR[k];
+    if (dir === 3) dir = 2;
     const c = mk(24, 34), g = c.getContext('2d'), P = painter(g, 12, 32);
     const step = fr === 1 ? 1 : fr === 3 ? -1 : 0;
     if (L.robot) {

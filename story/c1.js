@@ -25,9 +25,9 @@ G.chapter({
     notaio: { name: 'Notaio Brune', base: 'noble', color: '#c9b0ff' },
   },
   enemies: {
-    soldato: { name: "Soldato dell'Armata", lv: 2, role: 'brute', look: 'soldier', color: '#7fd1ff', skills: ['strike', 'strike', 'heavy'] },
+    soldato: { name: "Soldato dell'Armata", lv: 2, role: 'brute', look: 'soldier', skin: 'armata', color: '#7fd1ff', skills: ['strike', 'strike', 'heavy'] },
     vedetta: { name: 'Drone Vedetta', lv: 2, role: 'fast', look: 'drone', color: '#ffcf6a', skills: ['strike', 'multi'] },
-    segugio: { name: 'Segugio a Vapore', lv: 3, role: 'fast', look: 'beast', color: '#ff8a4a', skills: ['strike', 'multi', 'poison'] },
+    segugio: { name: 'Segugio a Vapore', lv: 3, role: 'fast', look: 'beast', skin: 'steamhound', color: '#ff8a4a', skills: ['strike', 'multi', 'poison'] },
     corazzata: { name: 'Sentinella Corazzata', lv: 3, role: 'boss', look: 'mech', color: '#7fd1ff', skills: ['strike', 'heavy', 'charge', 'guard'] },
   },
   battles: {
@@ -53,7 +53,6 @@ G.chapter({
       "Che ogni mattina una luce rosa salisse da Est, e che la gente la chiamasse «alba».",
       "Io non l'ho mai vista. Nessuno, a Lutèce, l'ha mai vista.",
       { bg: 'lutece_night', music: 'lutece', fx: 'fadein' },
-      { title: 'Lutèce', sub: 'Anno 100 della Lunga Notte' },
       "Le sedicimila lampade della città tremolano nel vento. Stanotte ne è stata spenta una sola: quella di Élise Valloire.",
       { sfx: 'bell' },
       "@villager Riposa nella luce, Élise. Riposa nella luce.",

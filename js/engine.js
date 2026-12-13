@@ -537,7 +537,7 @@ const G = (() => {
   }
   function showWorld(from, to, auto) {
     return new Promise(res => {
-      const prevMode = R.mode; R.mode = 'world'; setTop(); document.body.classList.add('bigmap'); WORLD.worldMapStart(W, H, from, to);
+      const prevMode = R.mode; R.mode = 'world'; R.fadeTarget = 0; setTop(); document.body.classList.add('bigmap'); WORLD.worldMapStart(W, H, from, to); // il viaggio si vede anche dopo una dissolvenza al nero di fine capitolo
       if (auto) { AUDIO.play('title'); AUDIO.sfx('wind'); }
       const o = $('ovl'); o.innerHTML = '';
       const d = el('div', '', `<div class="tap" style="bottom:calc(30px + var(--sab))">${auto ? 'TOCCA PER CONTINUARE' : 'TOCCA PER CHIUDERE'}</div>`); d.style.cssText = 'position:absolute;inset:0'; o.appendChild(d);
@@ -631,7 +631,7 @@ const G = (() => {
       const prevMusic = AUDIO.theme; AUDIO.play(isBoss ? 'boss' : 'battle');
       R.mode = 'battle'; setTop(); show('tb', false); R.portrait = null; R.pShown = null;
       const n = bd.enemies.length;
-      const enemies = bd.enemies.map((eid, i) => { const d = ENEMIES[eid] || { name: eid, lv: S.lv, role: 'brute', look: 'wraith', color: '#f0f', skills: ['strike'] }; const st = enemyStats(d); return Object.assign({ key: eid, name: d.name, look: d.look, color: d.color || '#ff6a6a', skills: d.skills && d.skills.length ? d.skills : ['strike'], lv: d.lv, boss: d.role === 'boss', hp: st.maxhp, st: {}, buf: {}, hurt: 0, dead: 0, slot: i, n }, st); });
+      const enemies = bd.enemies.map((eid, i) => { const d = ENEMIES[eid] || { name: eid, lv: S.lv, role: 'brute', look: 'wraith', color: '#f0f', skills: ['strike'] }; const st = enemyStats(d); return Object.assign({ key: eid, name: d.name, look: d.look, skin: d.skin, color: d.color || '#ff6a6a', skills: d.skills && d.skills.length ? d.skills : ['strike'], lv: d.lv, boss: d.role === 'boss', hp: st.maxhp, st: {}, buf: {}, hurt: 0, dead: 0, slot: i, n }, st); });
       const allies = S.active.filter(id => S.party.includes(id)).slice(0, 4).map(id => { const s = stats(id); return { id, ally: true, name: NAMES[id], maxhp: s.hp, maxmp: s.mp, hp: Math.max(0, Math.min(s.hp, S.hp[id] ?? s.hp)), mp: Math.min(s.mp, S.mp[id] ?? s.mp), atk: s.atk, def: s.def, mag: s.mag, spd: s.spd, st: {}, buf: {} }; });
       allies.forEach(a => { if (a.hp <= 0) a.hp = 1; });
       B = { enemies, allies, auto: false, resolve, canLose, pre, prevMusic, bid, repeat, storyTemp: battleStoryTemp, over: false, round: 0, bg: bd.bg };
@@ -657,7 +657,8 @@ const G = (() => {
     return ARENA = { bg, W, H, c, px, th };
   }
   let SATv = null; const SAT = () => SATv ?? (SATv = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat')) || 0);
-  const eTall = e => e.look === 'boss_hunger' ? 41 : e.look === 'boss_king' ? 39 : 32; // altezza dello sprite in pixel d'arte (il Re Vuoto ha la corona)
+  const eLook = e => e.skin || e.look; // aspetto in battaglia: quello proprio del bestiario, se c'è
+  const eTall = e => PIX.enemyTall(eLook(e), e.color || '#ff6a6a'); // altezza dello sprite in pixel d'arte (per il nome sopra la testa)
   function eScale(e) { // scala intera dello sprite; un boss alto si rimpicciolisce finché il nome sta sopra la testa
     const px = Math.max(2, Math.round(Math.min(W, H) / 130)); let sc = Math.round(px * (e.boss ? (W > H ? 1.6 : 2) : 1) * (e.size > 150 && !e.boss ? 1.5 : 1));
     if (e.boss) while (sc > px && e.y + e.size * .5 - eTall(e) * sc - 30 < 36 + SAT()) sc--;
@@ -671,7 +672,7 @@ const G = (() => {
     const fr = Math.floor(R.t * 6) % 4;
     B.enemies.forEach(e => {
       if (e.dead >= 1) return; if (e.hp <= 0) e.dead = Math.min(1, (e.dead || 0) + dt * 2.2); e.hurt = Math.max(0, e.hurt - dt * 3);
-      const sc = eScale(e), img = PIX.enemySprite(e.look, e.color || '#ff6a6a', fr), base = e.y + e.size * .5;
+      const sc = eScale(e), img = PIX.enemySprite(eLook(e), e.color || '#ff6a6a', fr), base = e.y + e.size * .5;
       // rinculo smorzato dopo il colpo e affondo verso il gruppo nel turno nemico
       const h = e.hitT != null ? R.t - e.hitT : 9, kb = RM || h > .6 ? 0 : 7 * Math.exp(-12 * h) * Math.sin(Math.min(h * 30, Math.PI)); // rinculo: spinta all'indietro e assestamento
       const lo = e.lungeT0 != null && !RM ? -lungeOff(R.t - e.lungeT0, 24) : 0, land = W > H;
@@ -874,7 +875,7 @@ const G = (() => {
     const e = B.enemies.find(x => x.hp <= 0 && !x.phased && ENEMIES[x.key]?.phase2); if (!e) return false;
     const p = ENEMIES[e.key].phase2; e.phased = true;
     e.hp = Math.round(e.maxhp * (p.hp || .4)); e.dead = 0; e.riseT = R.t; B.hold = 1500; e.st = {}; e.buf = {}; e.charging = false; e.armed = 0;
-    if (p.skills) e.skills = p.skills; if (p.color) e.color = p.color; if (p.look) e.look = p.look; if (p.atk) { e.atk *= p.atk; e.mag *= p.atk; }
+    if (p.skills) e.skills = p.skills; if (p.color) e.color = p.color; if (p.look) { e.look = p.look; e.skin = p.skin; } if (p.atk) { e.atk *= p.atk; e.mag *= p.atk; }
     if (p.name) { e.name = p.name; const d = $('eb' + B.enemies.indexOf(e)); if (d) d.firstElementChild.textContent = p.name; }
     R.flash = .8; R.flashCol = p.flash || '#b04aff'; R.shake = .8; AUDIO.sfx('explosion');
     popAt(e, p.pop || 'Si rialza!', '#ff6af0'); log(p.line || `<b>${e.name}</b> si rialza!`); updEnemyBars();

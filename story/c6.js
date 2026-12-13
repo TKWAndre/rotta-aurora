@@ -33,14 +33,14 @@ G.chapter({
     ufficiale: { name:'Ufficiale Varga', base:'soldier', color:'#8a96a8' },
   },
   enemies: {
-    c6_corsaro: { name:'Corsaro dei Fulmini', lv:12, role:'fast', look:'soldier', color:'#c6ff5e', skills:['strike','multi','poison'] },
-    c6_raffica: { name:'Raffica Viva', lv:13, role:'caster', look:'wraith', color:'#a8ff3e', skills:['strike','stun','drain'] },
-    c6_drone: { name:'Drone Parafulmine', lv:12, role:'tank', look:'drone', color:'#7fd1ff', skills:['strike','guard','charge'] },
-    c6_marine: { name:'Fante del Leviatano', lv:13, role:'brute', look:'soldier', color:'#8a96a8', skills:['strike','heavy','guard'] },
-    c6_cannoniere: { name:'Cannoniere di Ferro', lv:13, role:'caster', look:'mech', color:'#b98a5a', skills:['heavy','sweep','charge'] },
+    c6_corsaro: { name:'Corsaro dei Fulmini', lv:12, role:'fast', look:'soldier', skin:'corsaro', color:'#c6ff5e', skills:['strike','multi','poison'] },
+    c6_raffica: { name:'Raffica Viva', lv:13, role:'caster', look:'wraith', skin:'gust', color:'#a8ff3e', skills:['strike','stun','drain'] },
+    c6_drone: { name:'Drone Parafulmine', lv:12, role:'tank', look:'drone', skin:'rod', color:'#7fd1ff', skills:['strike','guard','charge'] },
+    c6_marine: { name:'Fante del Leviatano', lv:13, role:'brute', look:'soldier', skin:'fante', color:'#8a96a8', skills:['strike','heavy','guard'] },
+    c6_cannoniere: { name:'Cannoniere di Ferro', lv:13, role:'caster', look:'mech', skin:'cannoneer', color:'#b98a5a', skills:['heavy','sweep','charge'] },
     c6_fulminide: { name:'Fulminide', lv:13, role:'caster', look:'spark', color:'#e6ff6a', skills:['multi','stun','sweep'] },
     c6_malachar: { name:'Ammiraglio Corvo Malachar', lv:14, role:'boss', look:'boss_admiral', color:'#2b3a55', skills:['heavy','sweep','guard','charge'] },
-    c6_guardia_nera: { name:'Guardia Nera', lv:13, role:'tank', look:'soldier', color:'#3a3f4a', skills:['strike','guard','heal'] },
+    c6_guardia_nera: { name:'Guardia Nera', lv:13, role:'tank', look:'soldier', skin:'guardia_nera', color:'#3a3f4a', skills:['strike','guard','heal'] },
   },
   battles: {
     c6_muro_battle: { enemies:['c6_raffica','c6_raffica'], bg:'storm' },
@@ -63,7 +63,6 @@ G.chapter({
   scenes: {
     c6_intro: [
       {bg:'sky_open'}, {music:null}, {fx:'fadein'},
-      {title:'Capitolo 6', sub:'La Tempesta Eterna'},
       {sfx:'wind'},
       "Il cielo, a Est, finisce.",
       "Non in un orizzonte, non in una costa. Finisce in un muro: nubi alte come montagne capovolte, viola e verde acido, che ribollono senza mai spostarsi di un palmo.",

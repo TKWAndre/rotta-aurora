@@ -82,15 +82,35 @@ const AUDIO = (() => {
     }
   }
   // sequencer
-  let theme = null, themeId = null, nextT = 0, step = 0, motif = [], fade = null;
-  function makeMotif(seed) { let s = seed; const r = () => (s = (s * 9301 + 49297) % 233280) / 233280; const m = []; let p = 2; for (let i = 0; i < 16; i++) { p = Math.max(0, Math.min(6, p + Math.round((r() - .5) * 3))); m.push(r() < .7 ? p : null); } return m; }
+  let theme = null, themeId = null, nextT = 0, step = 0, fade = null;
+  // composizione: ogni tema diventa un brano di 32 battute in forma A A B A' (frase e risposta, un ponte con
+  // armonia e ritmo diversi, ripresa variata), così il giro si ripete dopo un minuto e mezzo-tre, non dopo pochi secondi
+  function compose(id, th) {
+    let sd = 7; for (const c of id) sd = (sd * 31 + c.charCodeAt(0)) % 233280; const r = () => (sd = (sd * 9301 + 49297) % 233280) / 233280;
+    const meter = th.meter || 4, spb = meter * 4;
+    const RH = meter === 3 ? [[4, 4, 4], [6, 2, 4], [4, 2, 2, 4], [8, 4], [2, 2, 4, 4], [4, 8]] : [[4, 2, 2, 4, 4], [2, 2, 4, 2, 2, 4], [6, 2, 4, 4], [4, 4, 8], [2, 2, 2, 2, 8], [8, 4, 4], [4, 4, 4, 4], [6, 2, 8]];
+    const chordTone = p => [0, 2, 4, 7, -3].reduce((a, b) => Math.abs(b - p) < Math.abs(a - p) ? b : a, 0);
+    const bar = (start, rh, end) => { let pos = 0, p = start; const out = []; rh.forEach((d, k) => { if (k > 0) p = Math.max(-3, Math.min(8, p + [-2, -1, -1, 1, 1, 2, 0, 3][Math.floor(r() * 8)])); const strong = pos === 0 || pos === spb / 2; if (strong) p = chordTone(p); const last = k === rh.length - 1; if (last && end != null) p = end; out.push({ s: pos, d, p: r() < .1 && !strong && !last ? null : p }); pos += d; }); return out; };
+    const motif = (hi) => { const a = bar(2 + hi, RH[Math.floor(r() * RH.length)]), b = bar(a[a.length - 1].p ?? 2, RH[Math.floor(r() * RH.length)]); return [a, b]; };
+    const vary = (b, shift) => b.map(n => ({ ...n, p: n.p == null ? null : n.p + shift }));
+    const cad = (b, to) => { const c = b.map(n => ({ ...n })); const l = c[c.length - 1]; l.p = to; l.d = spb - l.s; return c; };
+    const [m1, m2] = motif(0), [n1, n2] = motif(2);
+    const phraseA = [m1, m2, vary(m1, r() < .5 ? 2 : -1), cad(m2, 4)], phraseA2 = [m1, m2, vary(m2, 1), cad(m1, 0)];
+    const phraseB = [n1, n2, vary(n1, -2), cad(n2, 4)], phraseB2 = [vary(n2, 1), n1, vary(n1, 2), cad(n2, 4)];
+    const progA = th.prog.length >= 8 ? th.prog : [...th.prog, ...th.prog], progB = th.progB || [3, 4, 5, 4, 3, 4, 1, 4];
+    const out = [];
+    const push = (name, phrases, prog) => { const start = out.length; phrases.forEach(ph => ph.forEach(b => { out.push({ sec: name, deg: prog[(out.length - start) % prog.length], notes: b }); })); };
+    push('A', [phraseA, phraseA2], progA); push('A', [phraseA, phraseA2], progA); push('B', [phraseB, phraseB2], progB); push('C', [phraseA, phraseA2.map(b => vary(b, 0))], progA);
+    return out;
+  }
+  let song = [];
   function play(id) {
     if (!ac) { pendingTheme = id; return; }
     if (id === themeId) return;
     themeId = id; const th = THEMES[id];
     const now = ac.currentTime;
     musicBus.gain.cancelScheduledValues(now); musicBus.gain.setValueAtTime(musicBus.gain.value, now); musicBus.gain.linearRampToValueAtTime(.0001, now + .6);
-    setTimeout(() => { if (themeId !== id) return; theme = th; step = 0; nextT = ac.currentTime + .1; motif = th ? makeMotif(id.length * 131 + id.charCodeAt(0)) : []; musicBus.gain.cancelScheduledValues(ac.currentTime); musicBus.gain.setValueAtTime(.0001, ac.currentTime); musicBus.gain.linearRampToValueAtTime(musicVol, ac.currentTime + 1.2); }, 650);
+    setTimeout(() => { if (themeId !== id) return; theme = th; step = 0; nextT = ac.currentTime + .1; song = th ? compose(id, th) : []; musicBus.gain.cancelScheduledValues(ac.currentTime); musicBus.gain.setValueAtTime(.0001, ac.currentTime); musicBus.gain.linearRampToValueAtTime(musicVol, ac.currentTime + 1.2); }, 650);
   }
   let pendingTheme = null;
   function tick() {
@@ -98,7 +118,7 @@ const AUDIO = (() => {
     const th = theme, sc = SC[th.sc], meter = th.meter || 4, s16 = 60 / th.bpm / 4;
     while (nextT < ac.currentTime + .15) {
       const stepsPerBar = meter * 4, bar = Math.floor(step / stepsPerBar), sb = step % stepsPerBar;
-      const deg = th.prog[bar % th.prog.length];
+      const sbar = song.length ? song[bar % song.length] : null, deg = sbar ? sbar.deg : th.prog[bar % th.prog.length], sec = sbar ? sbar.sec : 'A';
       const note = (d, oct = 0) => { const L = sc.length; const i = ((d % L) + L) % L; return th.root + sc[i] + 12 * (Math.floor(d / L) + oct); };
       const chord = [note(deg), note(deg + 2), note(deg + 4)];
       const t = nextT, barDur = s16 * stepsPerBar;
@@ -117,14 +137,16 @@ const AUDIO = (() => {
       if (has('pluck') && sb % 3 === 0) INS.pluck(mtof(chord[sb % 3] + 12), t, s16, .7);
       if (has('guitar') && sb % 2 === 0) INS.guitar(mtof(chord[(sb / 2) % 3] + (sb >= 8 ? 12 : 0)), t, s16 * 2, .8);
       if (has('piano') && sb % 4 === 0) INS.piano(mtof(chord[(sb / 4) % 3]), t, s16 * 4, .7);
-      if (has('drums')) { if (sb % 8 === 0) drum('kick', t, 1); if (sb % 8 === 4) drum('snare', t, 1); if (sb % 2 === 0) drum('hat', t, sb % 4 ? .5 : 1); if (sb === 14 && bar % 2) drum('kick', t, .7); }
+      if (has('drums') && sec === 'B') { if (sb === 0) drum('kick', t, 1); if (sb === 8) drum('snare', t, .8); if (sb % 4 === 0) drum('hat', t, .5); }
+      else if (has('drums')) { if (sb % 8 === 0) drum('kick', t, 1); if (sb % 8 === 4) drum('snare', t, 1); if (sb % 2 === 0) drum('hat', t, sb % 4 ? .5 : 1); if (sb === 14 && bar % 2) drum('kick', t, .7); }
       if (has('drums_metal')) { if (sb % 8 === 0) drum('kick', t, 1); if (sb % 8 === 4) drum('metal', t, 1); if (sb % 4 === 2) drum('hat', t, .6); }
       if (has('drums_hand')) { if ([0, 3, 6, 10, 12].includes(sb)) drum('hand', t, sb === 0 ? 1 : .6); if (sb % 2 === 1) drum('hat', t, .3); }
       if (has('taiko')) { if (sb === 0) drum('taiko', t, 1); if (sb === 10 && bar % 2) drum('taiko', t, .7); }
       // lead motif
-      if (th.lead && sb % 2 === 0 && bar % 4 !== 3) {
-        const mi = ((bar % 2) * 8 + sb / 2) % 16, m = motif[mi];
-        if (m !== null && Math.random() < th.dens + .3) INS[th.lead](mtof(note(deg + m, 1)), t, s16 * 2, .8);
+      if (th.lead && sbar) for (const n of sbar.notes) if (n.s === sb && n.p != null) {
+        const v = (sb === 0 ? .9 : .72) * (sec === 'B' ? .85 : 1);
+        INS[th.lead](mtof(note(deg + n.p, 1)), t, s16 * n.d, v);
+        if (sec === 'C' && th.lead !== 'harp') INS.harp(mtof(note(deg + n.p, 0)), t, s16 * n.d, .35); // ripresa: raddoppio all'ottava sotto
       }
       nextT += s16 * (sb % 2 === 1 && th.swing ? 1.2 : 1); step++;
     }

@@ -35,13 +35,13 @@ G.chapter({
     doganiere: { name:'Doganiere Sbadiglio', base:'guard', color:'#b0a080' },
   },
   enemies: {
-    c4_corista: { name:'Corista Muto', lv:8, role:'caster', look:'cultist', color:'#8e7cc3', skills:['drain','stun','heal'] },
-    c4_campanaro: { name:'Campanaro del Coro', lv:9, role:'brute', look:'cultist', color:'#5e4b8b', skills:['heavy','strike','charge'] },
-    c4_sciacallo: { name:'Sciacallo di Nebbia', lv:8, role:'fast', look:'beast', color:'#9aa7b8', skills:['multi','poison'] },
-    c4_borseggiatore: { name:'Borseggiatore', lv:8, role:'fast', look:'soldier', color:'#a08c6a', skills:['strike','poison','multi'] },
-    c4_ashigaru: { name:'Ashigaru di Akatsuki', lv:9, role:'tank', look:'samurai', color:'#b03a2e', skills:['guard','strike'] },
+    c4_corista: { name:'Corista Muto', lv:8, role:'caster', look:'cultist', skin:'corista', color:'#8e7cc3', skills:['drain','stun','heal'] },
+    c4_campanaro: { name:'Campanaro del Coro', lv:9, role:'brute', look:'cultist', skin:'campanaro', color:'#5e4b8b', skills:['heavy','strike','charge'] },
+    c4_sciacallo: { name:'Sciacallo di Nebbia', lv:8, role:'fast', look:'beast', skin:'jackal', color:'#9aa7b8', skills:['multi','poison'] },
+    c4_borseggiatore: { name:'Borseggiatore', lv:8, role:'fast', look:'soldier', skin:'borseggiatore', color:'#a08c6a', skills:['strike','poison','multi'] },
+    c4_ashigaru: { name:'Ashigaru di Akatsuki', lv:9, role:'tank', look:'samurai', skin:'ashigaru', color:'#b03a2e', skills:['guard','strike'] },
     c4_sagara: { name:'Sagara Tetsu', lv:10, role:'brute', look:'@sagara', color:'#c0392b', skills:['heavy','charge','guard','strike'] },
-    c4_campanone: { name:'Campanone, Golem delle Campane', lv:10, role:'boss', look:'golem', color:'#7a6aa8', skills:['heavy','sweep','stun','charge'] },
+    c4_campanone: { name:'Campanone, Golem delle Campane', lv:10, role:'boss', look:'golem', skin:'campanone', color:'#7a6aa8', skills:['heavy','sweep','stun','charge'] },
   },
   battles: {
     c4_coristi: { enemies:['c4_corista','c4_campanaro'], bg:'night_market' },
@@ -62,7 +62,6 @@ G.chapter({
   scenes: {
     c4_intro: [
       {bg:'sky_open'}, {music:'title'}, {fx:'fadein'},
-      {title:'Capitolo 4', sub:'Il Mercato delle Lanterne'},
       "Tre notti di volo dopo il Giardino dei Giganti. La Libellula scivola fra nubi viola, e l'ago della Bussola trema come un cuore emozionato.",
       {bg:'skyship_deck'},
       "@otto:happy Signore e signori, cuore della nave a regime, vele tese, e nessun pezzo che fischia! Beh. Quasi nessuno.",
@@ -159,7 +158,7 @@ G.chapter({
       "Uno schianto. Una bancarella di frutta esplode in una pioggia di arance. La folla urla e si apre come acqua.",
       "Qualcosa di piccolo e bianco sfreccia fra le gambe della gente. Ride. Ride come se fosse il gioco più bello del mondo.",
       "@nuvola[???] Ahahah! Non mi prendete! Siete lentissimi! Lentissimissimi!",
-      "Dietro di lei, figure in tunica viola. Volti coperti da maschere di vetro opaco. Non corrono: scivolano. Non gridano. Sussurrano, tutti insieme, una nota sola.",
+      "Dietro di lei, figure in tunica viola. Volti coperti da maschere di vetro nero, opaco. Non corrono: scivolano. Non gridano. Sussurrano, tutti insieme, una nota sola.",
       "@cantore Ssssh. Torna nel buio, piccola luce. Torna da noi.",
       "La creatura bianca inciampa, rotola, e finisce dritta contro le tue ginocchia. Alza lo sguardo.",
       "È una bambina. O qualcosa che le assomiglia: capelli come panna montata, pelle che sfuma in nebbia ai bordi, occhi grandi e luminosi come due lune piccole.",
