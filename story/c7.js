@@ -48,7 +48,7 @@ G.chapter({
   lore: {
     c7_isole: { title:'Le Isole del Silenzio', text:'Sotto la Tempesta Eterna, un arcipelago bianco dove il suono muore a pochi passi da chi lo produce. Le navi che vi precipitano raramente ripartono. Chi vi resta troppo a lungo smette di parlare, poi di ricordare, poi di sperare. Diventa un\'Eco.' },
     c7_campane: { title:'Le Campane Mute', text:'Un campanile senza chiesa, con sette campane di bronzo che nessuno ha mai sentito suonare. I naufraghi le battevano per chiamare aiuto. Il silenzio si è preso ogni rintocco. Sui batacchi, graffiti di nomi: centinaia.' },
-    c7_elise: { title:'Il Campo di Élise', text:'«Sessant\'anni fa sono caduta qui, come tutti. Ho trovato una scheggia di luce rosa nel lago. Ho costruito un ago per seguirla. Poi ho avuto paura, e sono tornata indietro. Se stai leggendo, passerotto, non tornare indietro.» — É. Valloire' },
+    c7_elise: { title:'Il Campo di Élise', text:'«Sessant\'anni fa sono caduta qui, come tutti. Ho trovato una scheggia di luce rosa nel lago. Ho costruito un ago per seguirla. Mi ha portata fino in fondo al cielo, e lì ho avuto paura, e sono tornata indietro. Se stai leggendo, passerotto, non tornare indietro.» — É. Valloire' },
     c7_aurora: { title:'Il Frammento', text:'Quando il Re Vuoto inghiottì l\'Aurora, il cuore di luce si spezzò. La parte più grande fu divorata. Alcune schegge sfuggirono: una divenne l\'ago di una bussola. Un\'altra, la più ostinata, imparò a ridere e si fece chiamare Nuvola.' },
     c7_custode: { title:'Il Custode del Silenzio', text:'Non è un mostro, dicono gli Echi. È una gentilezza andata a male. Nacque dal desiderio dei naufraghi di non soffrire più, e ora offre a chiunque il sonno senza fine: un sogno in cui nessuno muore e niente cambia.' },
     c7_lapidi: { title:'I Guardiani Antichi', text:'Prima della Lunga Notte, automi come Bram vegliavano le isole. Il loro cuore era un nucleo di pietra-luce che si consumava in mille anni. Un nucleo di riserva, tarato da mani pazienti, poteva prolungarne la vita. Pochissimi ne ebbero uno.' },
@@ -125,7 +125,7 @@ G.chapter({
       "@bram:sad Me lo ricordo. Obbedirò finché potrò. È quel «finché» che mi preoccupa.",
       {if:"f.c3_core", then:[
         "@otto:surprised Aspettate. Aspettate un momento! Il Nucleo di Riserva! Quello che abbiamo trovato nel Giardino dei Giganti!",
-        "Otto corre nella stiva e torna con una sfera di pietra grigia, venata d'oro spento. Fredda come un sasso di fiume.",
+        "Otto corre nella stiva e torna con una sfera d'ambra che pulsa piano, calda come una mano.",
         "@otto È fatto per gli automi come Bram. Potrebbe... potrebbe sostituire il suo nucleo se il suo cede. Oppure alimentare la nave.",
         "@kai Allora siamo salvi.",
         "@otto:serious Non così in fretta, rōnin. È spento. Va tarato. Ci vogliono mani ferme, tempo e... non lo so. Non ho mai fatto una cosa del genere.",
@@ -310,7 +310,7 @@ G.chapter({
           {music:'sad'},
           "Gli Echi si dissolvono. Corri da Sable, le sollevi la testa, le passi la borraccia.",
           "@sable:surprised Sei venuta a prendermi. Dopo quello che ho fatto. Perché?",
-          "@mira Perché ho fatto una promessa, nell'Occhio. Ho detto «insieme». Non ho detto «insieme finché ti comporti bene».",
+          "@mira Perché ho detto «insieme». Non ho detto «insieme finché ti comporti bene».",
         ]},
         {t:'Prima la scheggia. Poi decidiamo.', add:{dark:1}, aff:{kai:1}, then:[
           "@mira:serious Dammi la scheggia, Sable. Poi ti aiutiamo.",
@@ -568,7 +568,7 @@ G.chapter({
       "@bram:serious Ti devo dire una cosa. E devi lasciarmela dire fino alla fine, senza interrompermi. Lo so che è difficile per te.",
       "@mira ...Va bene.",
       "@bram Ho vissuto mille anni. Ho visto l'ultima alba. Ho visto la Lunga Notte cominciare. Ho dormito in un giardino sommerso finché tu non mi hai svegliato.",
-      "@bram:happy E in questi pochi mesi con voi, ho vissuto più che in tutto il resto. Ho imparato che posso stancarmi. Che posso ridere. Che posso avere un'amica che mi chiama «Torre».",
+      "@bram:happy E in queste poche settimane con voi, ho vissuto più che in tutto il resto. Ho imparato che posso stancarmi. Che posso ridere. Che posso avere un'amica che mi chiama «Torre».",
       "@bram:serious Se domani dovrò dare il mio cuore alla nave, non voglio che tu lo viva come una sconfitta. Voglio che tu lo viva come un regalo. Il mio regalo.",
       "@mira:sad Bram...",
       "@bram Non ho finito, piccola lampada.",
@@ -602,7 +602,7 @@ G.chapter({
       "Nuvola è seduta vicinissima al fuoco, così vicina che la fiamma rosa sembra uscirle dalle mani.",
       {if:"f.nuvola_truth", then:[
         "@nuvola:sad Mira. Ho pensato tutto il giorno. A quello che ha detto lo Specchio.",
-        "@nuvola Se io sono un pezzo d'alba... allora c'è un sacco di gente che aspetta me. Tutte le isole. Lisette. I bambini nella scialuppa. Il signore del faro.",
+        "@nuvola Se io sono un pezzo d'alba... allora c'è un sacco di gente che aspetta me. Tutte le isole. Tutta la gente al buio. I bambini, i vecchi, i guardiani dei fari.",
         "@nuvola:hurt E io voglio aiutarli. Davvero. Ma voglio anche continuare a fare le tende dei segreti. E le barzellette. E mangiare la zuppa di Otto.",
         "@nuvola:sad È cattivo volerle tutte e due le cose?",
       ], else:[
@@ -819,7 +819,7 @@ G.chapter({
       "@elise:serious Mira. Ora dovete svegliarvi davvero. E domani sarà un giorno difficile. Forse il più difficile di tutti.",
       "@mira:sad Vieni con noi. Ti prego.",
       "@elise:sad Non posso, passerotto. Io sono un sogno. Una cosa bella che il Silenzio ti ha prestato. Ma ti ho detto tutto quello che dovevo. Il resto lo sai già.",
-      "@elise Non voglio che tu veda l'alba per me. Voglio che tu la veda per te. E poi che la mostri a tutti gli altri. A Lisette. Ai bambini. Al vecchio del faro. A tutti.",
+      "@elise Non voglio che tu veda l'alba per me. Voglio che tu la veda per te. E poi che la mostri a tutti gli altri. A tutta la gente che hai incontrato lungo la strada. A tutti.",
       "@mira:hurt Nonna...",
       "@elise:happy Ci vediamo all'alba, passerotto. Tieniti a sinistra.",
       {fx:'fadeout'},

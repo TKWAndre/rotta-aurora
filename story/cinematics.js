@@ -80,7 +80,7 @@
   C('end_alba_di_tutti', [
     { img: 'dawn', bg: 'dawn', music: 'dawn', cam: RISE, fx: 'flash', text: 'E il sole sorge. Non su un\'isola. Su tutte.' },
     { img: 'aurora', bg: 'dawn', cam: PULL, text: 'A Lutèce, la gente spegne le lampade una a una, e alza gli occhi. Qualcuno piange. Qualcuno ride. Nessuno sa cosa dire.' },
-    { bg: 'dawn', cam: PAN_R, actors: [PARTY(['mira', 'kai', 'otto', 'bram', 'nuvola'], [.15, .82], [.55, .82])], text: 'Sulla prua della Libellula, tutti insieme. Nessuno lasciato indietro.' },
+    { bg: 'dawn', cam: PAN_R, actors: [PARTY(['mira', 'kai', 'otto', 'bram', 'nuvola'], [.15, .82], [.55, .82])], text: 'Sulla terrazza di Akatsuki, tutti insieme. Nessuno lasciato indietro.' },
     { img: 'dawn', bg: 'dawn', cam: PUSH, text: 'Mira apre il quaderno delle mappe. Per la prima volta, disegna il sole.' },
   ]);
   C('end_prezzo_luce', [
@@ -109,7 +109,7 @@
     { img: 'dawn', bg: 'dawn', music: 'sad', cam: SINK, text: 'L\'alba esiste di nuovo. Solo che adesso ha un prezzo, e un proprietario.' },
   ]);
   C('end_notte_eterna', [
-    { img: 'throne', bg: 'hollow_throne', music: 'sad', cam: PUSH, text: 'La corona si chiude. L\'ultimo frammento di luce scivola giù, nella gola del buio.' },
+    { img: 'throne', bg: 'hollow_throne', music: 'sad', cam: PUSH, text: 'L\'ultima luce si spegne. Nessuno saprà dire se per la fame del buio, o per la paura di chi l\'ha lasciata andare.' },
     { img: 'lutece', bg: 'lutece_night', cam: PAN_L, text: 'A Lutèce, le lampade continuano ad ardere. Qualcuno ne accende una in più, per chi è partito e non è tornato.' },
     { bg: 'black', cam: [[.5, .5, 1], [.5, .5, 1]], text: 'La notte è lunga. Ma le mappe restano. E qualcuno, un giorno, ripartirà.', dur: 5200 },
   ]);

@@ -55,7 +55,7 @@ G.chapter({
     c2_armata: { title:'L\'Armata di Ferro', text:'Nata come milizia per proteggere le rotte dei mercanti di etere durante i primi anni della Lunga Notte, l\'Armata è diventata una flotta che decide quali isole meritano luce. L\'Ammiraglio Corvo Malachar ne è il capo indiscusso. I suoi ufficiali portano un corvo di ferro sul bavero.' },
     c2_taglia: { title:'Ricercata: Ottavia Brasse', text:'«Disertrice. Ingegnera di prima classe. Ha sottratto progetti di proprietà dell\'Armata. Ricompensa: 5000 Lumen, viva.» Qualcuno ha disegnato dei baffi sul ritratto. Qualcun altro ci ha scritto sotto, a carbone: «Ripara anche i carillon. Gratis.»' },
     c2_brasse: { title:'Il marchio Brasse', text:'Una B dentro un ingranaggio. Compare sulle caldaie migliori del Mare di Nubi, sui ponti mobili di mezzo Ovest e, a quanto pare, su certi cannoni a canna lunga che l\'Armata non mostra mai in parata. Otto non ne parla. Quando lo vede, gira la chiave inglese tra le dita.' },
-    c2_libellula: { title:'La Libellula', text:'Aeroveliero leggero a vela d\'etere, costruito prima della Lunga Notte e rimesso in volo da Élise Valloire. Scafo di legno di nube, ali pieghevoli, un motore che fa le fusa come un gatto quando è contento. Il vecchio diario di bordo la chiama «la mia ragazza testarda».' },
+    c2_libellula: { title:'La Libellula', text:'Aeroveliero leggero a vela d\'etere, costruito prima della Lunga Notte e rimontato pezzo per pezzo da Élise Valloire. Scafo di legno di nube, ali pieghevoli, un motore che fa le fusa come un gatto quando è contento. Il vecchio diario di bordo la chiama «la mia ragazza testarda».' },
     c2_rotta_elise: { title:'La Rotta di Élise', text:'Una pagina strappata dal diario di Élise, lasciata a Mastro Ruggine quarant\'anni fa: «Oltre le Officine, tre giorni verso il sole che non c\'è. Un giardino dove le statue respirano. Se un giorno l\'ago impazzisce, seguilo. Il gigante sa.»' },
   },
   scenes: {
@@ -96,7 +96,7 @@ G.chapter({
         "Chiudi gli occhi e cerchi di ricordare la mappa della nonna. Quella che è rimasta a bruciare a Lutèce.",
         "@mira:sad La nonna parlava sempre di un posto... un'isola fatta di navi morte. Diceva: «Se la Libellula si lamenta, portala da Ruggine».",
         "@kai Ruggine. Sembra un nome inventato.",
-        "@mira Anche Kai Tenjō sembra un nome inventato. Eppure eccoti qui.",
+        "@mira Anche Kai sembra un nome inventato. Eppure eccoti qui.",
         "@kai:serious ...Touché.",
       ]},
       {if:"f.saved_pip", then:[
@@ -149,7 +149,7 @@ G.chapter({
       "@ruggine:surprised Aspetta. Quello scafo. Quella polena a forma di libellula con l'ala scheggiata...",
       {choice:[
         {t:'«È la nave di mia nonna, Élise Valloire.»', set:{c2_truth_ruggine:true}, then:[
-          "@mira:serious Si chiama Libellula. Era di mia nonna, Élise Valloire. È morta tre giorni fa.",
+          "@mira:serious Si chiama Libellula. Era di mia nonna, Élise Valloire. È morta due giorni fa.",
           "Il vecchio resta immobile. Poi si toglie il berretto unto e lo stringe tra le mani grandi come pale.",
           "@ruggine:sad Élise. La vecchia strega. Quarant'anni fa mi ha tirato fuori da un incendio con quella nave, e io non ho mai trovato il modo di ripagarla.",
           "@ruggine:sad E adesso viene a riscuotere mandando la nipote. Tipico. Tipicissimo.",
@@ -168,12 +168,12 @@ G.chapter({
           "@ruggine Davvero? Peccato. Perché quella è la Libellula di Élise Valloire, e se fosse stata tua te l'avrei aggiustata gratis.",
           "@mira:surprised ...Aspetta. Gratis?",
           "@ruggine:happy Ah, ecco il sangue Valloire. Mente male quanto la nonna. Hai i suoi stessi occhi quando bluffi.",
-          "@mira:sad Era mia nonna. È morta tre giorni fa. Scusa, io... non so perché l'ho detto.",
+          "@mira:sad Era mia nonna. È morta due giorni fa. Scusa, io... non so perché l'ho detto.",
           "@ruggine:sad Perché hai paura. Va bene avere paura, nelle Officine. È non avere un piano che ti uccide.",
         ]},
       ]},
       "Ruggine si avvicina allo scafo. Batte due nocche sul legno, ascolta il suono come un medico ascolta un cuore.",
-      "@ruggine:serious Brutte notizie. Il motore è un Valloire a etere di prima della Notte. Ce ne sono rimasti tre in tutto il Mare di Nubi, e nessuno dei miei ragazzi sa nemmeno da che parte si apre.",
+      "@ruggine:serious Brutte notizie. Il motore è un Valloire a etere, scuola vecchia. Ce ne sono rimasti tre in tutto il Mare di Nubi, e nessuno dei miei ragazzi sa nemmeno da che parte si apre.",
       "@mira:sad Quindi non si può riparare?",
       "@ruggine Ho detto nessuno dei MIEI ragazzi. Ce n'è una che saprebbe farlo a occhi chiusi, con una mano sola, mentre fischietta.",
       "@kai E dov'è questo genio?",
@@ -645,7 +645,7 @@ G.chapter({
             "@kai:happy ...Va bene. Squadra.",
           ]},
           {t:'«Un giorno mi dirai la verità su di te?»', aff:{kai:1}, then:[
-            "@mira:serious Un giorno mi dirai chi sei davvero, Kai Tenjō?",
+            "@mira:serious Un giorno mi dirai chi sei davvero, Kai?",
             "Kai guarda il fuoco. Le fiamme si riflettono nei suoi occhi scuri.",
             "@kai:serious Un giorno. Quando sarò sicuro che non te ne andrai.",
             "@mira È una promessa?",
@@ -885,7 +885,7 @@ G.chapter({
     c2_decollo: [
       {bg:'forge'}, {music:'rust'}, {sfx:'hit'},
       "Otto lavora tutta la notte. Non che ci sia differenza, con la Lunga Notte, ma è il modo in cui le Officine misurano il tempo: un turno di fornace, poi un altro, poi un altro.",
-      "All'alba-che-non-c'è, la Libellula è pronta. Il regolatore del cannone pulsa di luce azzurra dentro il motore Valloire. Le ali sono state ricucite con vela nuova, color crema.",
+      "All'alba-che-non-c'è, la Libellula è pronta. Il regolatore del cannone pulsa di luce azzurra dentro il motore Valloire. Le ali sono state ricucite con vela nuova, giallo burro.",
       "@otto:happy Signore e signori! E salamini! Vi presento la nuova, migliorata, invincibile Libellula! Ora con il trenta per cento di esplosioni in meno!",
       "@kai Trenta per cento in meno di quante?",
       "@otto:serious Non approfondiamo.",
