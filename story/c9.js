@@ -39,12 +39,12 @@ G.chapter({
     daichi: { name:'Daichi', base:'guard', color:'#a89c8a' },
   },
   enemies: {
-    c9_fame: { name:'Fame Strisciante', lv:18, role:'brute', look:'beast', color:'#2b1d3a', skills:['strike','drain','heavy'] },
-    c9_eco: { name:'Eco Vuota', lv:19, role:'caster', look:'wraith', color:'#7a6c9e', skills:['drain','stun','poison'] },
-    c9_custode: { name:"Custode d'Ossidiana", lv:19, role:'tank', look:'golem', color:'#1c1c2a', skills:['guard','heavy','charge'] },
-    c9_cavaliere: { name:'Cavaliere della Corona', lv:19, role:'fast', look:'samurai', color:'#3e2f5b', skills:['multi','strike','stun'] },
-    c9_padre: { name:"L'Ombra del Padre", lv:20, role:'brute', look:'samurai', color:'#5c1f1f', skills:['heavy','multi','sweep','charge'] },
-    c9_cannone: { name:'Cannone Brasse', lv:19, role:'brute', look:'mech', color:'#6b6f7a', skills:['heavy','sweep','charge'] },
+    c9_fame: { name:'Fame Strisciante', lv:18, role:'brute', look:'beast', skin:'crawler', color:'#2b1d3a', skills:['strike','drain','heavy'] },
+    c9_eco: { name:'Eco Vuota', lv:19, role:'caster', look:'wraith', skin:'voidecho', color:'#7a6c9e', skills:['drain','stun','poison'] },
+    c9_custode: { name:"Custode d'Ossidiana", lv:19, role:'tank', look:'golem', skin:'obsidian', color:'#1c1c2a', skills:['guard','heavy','charge'] },
+    c9_cavaliere: { name:'Cavaliere della Corona', lv:19, role:'fast', look:'samurai', skin:'cavaliere', color:'#3e2f5b', skills:['multi','strike','stun'] },
+    c9_padre: { name:"L'Ombra del Padre", lv:20, role:'brute', look:'samurai', skin:'padre', color:'#5c1f1f', skills:['heavy','multi','sweep','charge'] },
+    c9_cannone: { name:'Cannone Brasse', lv:19, role:'brute', look:'mech', skin:'brasse', color:'#6b6f7a', skills:['heavy','sweep','charge'] },
     c9_re: { name:'Il Re Vuoto', lv:20, role:'boss', look:'boss_king', color:'#1a1026', skills:['drain','sweep','stun','charge'],
       phase2: { name:'La Fame del Re', look:'boss_hunger', hp:.35, color:'#3a0a4a', skills:['drain','multi','sweep','charge','heavy'], pop:'Si rialza!', line:'La corona si spezza. Dal manto escono mille bocche: <b>La Fame del Re</b> si rialza!' } },
   },
@@ -68,7 +68,6 @@ G.chapter({
 
     c9_intro: [
       {music:null}, {bg:'hollow_descent'}, {fx:'fadein'},
-      {title:'Capitolo 9', sub:'Il Trono Vuoto'},
       "La scala di lanterne scende per ore. O forse per minuti. Quaggiù il tempo si comporta come l'acqua in una grotta: gocciola, ristagna, a volte scorre all'indietro.",
       "Ogni gradino si accende sotto i vostri piedi e si spegne quando lo lasciate. Sopra di voi la scia dorata si accorcia. Sotto, il buio è così fitto che sembra di poterlo toccare.",
       {music:'throne'},

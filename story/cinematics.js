@@ -16,14 +16,14 @@
     { img: 'aurora', bg: 'dawn', cam: PULL, text: "C'era un cuore di luce sopra il Mare di Nubi. Lo chiamavano Aurora. Ogni mattina faceva sorgere il sole." },
     { img: 'throne', bg: 'hollow_throne', cam: PUSH, sfx: 'thunder', fx: 'shake', text: "Poi qualcosa, dal fondo della notte, aprì la bocca. E l'Aurora fu inghiottita." },
     { img: 'lutece', bg: 'lutece_night', cam: PAN_R, music: 'lutece', text: "Da allora le isole volanti vivono di lampade a etere. A Ovest, Lutèce, la Città delle Lampade, non ha mai visto un'alba." },
-    { img: 'lutece', bg: 'lutece_roofs', cam: [[.7, .6, 1.4], [.55, .55, 1.25]], actors: [PARTY(['mira'], [.25, .82], [.5, .82])], text: "Mira Valloire, diciannove anni, accende lampioni e disegna mappe di posti che nessuno ha mai visto." },
-    { img: 'libellula', bg: 'lutece_hangar', cam: PUSH, text: "Sua nonna Élise le ha lasciato due cose: un vecchio aeroveliero chiamato Libellula…" },
+    { img: 'lutece', bg: 'lutece_roofs', cam: [[.7, .6, 1.4], [.55, .55, 1.25]], actors: [PARTY(['mira'], [.25, .82], [.5, .82])], text: "Tu sei Mira Valloire, diciannove anni: accendi lampioni e disegni mappe di posti che nessuno ha mai visto." },
+    { img: 'libellula', bg: 'lutece_hangar', cam: PUSH, text: "Tua nonna Élise ti ha lasciato due cose: un vecchio aeroveliero chiamato Libellula…" },
     { bg: 'skyship_cabin', cam: [[.5, .5, 1.3], [.5, .45, 1.6]], sfx: 'chime', fx: 'flash', text: "…e una bussola d'ottone il cui ago non punta il nord. Punta l'Aurora." },
     { bg: 'black', title: "Rotta d'Aurora", text: 'Una storia di luce, di notte e di chi sceglie la rotta.', dur: 4800, cam: [[.5, .5, 1], [.5, .5, 1]] },
   ]);
   C('c1_decollo', [
     { img: 'libellula', bg: 'lutece_hangar', music: 'storm', cam: PUSH, sfx: 'explosion', fx: 'shake', text: 'I portelloni dell\'hangar si spalancano sul vuoto. Le sirene dell\'Armata urlano sotto i tetti.' },
-    { img: 'lutece', bg: 'sky_open', cam: PAN_L, actors: [SHIP([.15, .62], [.85, .38], 1.2)], text: 'La Libellula si stacca da Lutèce. Per la prima volta, Mira guarda la sua città dall\'alto: un pugno di lucciole nel buio.' },
+    { img: 'lutece', bg: 'sky_open', cam: PAN_L, actors: [SHIP([.15, .62], [.85, .38], 1.2)], text: 'La Libellula si stacca da Lutèce. Per la prima volta guardi la tua città dall\'alto: un pugno di lucciole nel buio.' },
     { bg: 'sky_open', cam: [[.5, .5, 1.05], [.6, .45, 1.15]], actors: [SHIP([.3, .55], [.75, .5], 1.6)], text: 'L\'ago della bussola trema, poi si ferma. A Est. Sempre a Est.' },
   ]);
 
@@ -81,16 +81,16 @@
     { img: 'dawn', bg: 'dawn', music: 'dawn', cam: RISE, fx: 'flash', text: 'E il sole sorge. Non su un\'isola. Su tutte.' },
     { img: 'aurora', bg: 'dawn', cam: PULL, text: 'A Lutèce, la gente spegne le lampade una a una, e alza gli occhi. Qualcuno piange. Qualcuno ride. Nessuno sa cosa dire.' },
     { bg: 'dawn', cam: PAN_R, actors: [PARTY(['mira', 'kai', 'otto', 'bram', 'nuvola'], [.15, .82], [.55, .82])], text: 'Sulla terrazza di Akatsuki, tutti insieme. Nessuno lasciato indietro.' },
-    { img: 'dawn', bg: 'dawn', cam: PUSH, text: 'Mira apre il quaderno delle mappe. Per la prima volta, disegna il sole.' },
+    { img: 'dawn', bg: 'dawn', cam: PUSH, text: 'Apri il quaderno delle mappe. Per la prima volta, disegni il sole.' },
   ]);
   C('end_prezzo_luce', [
     { img: 'aurora', bg: 'dawn', music: 'sad', cam: PUSH, fx: 'flash', text: 'Nuvola si scioglie in luce, ridendo, come se fosse solo un gioco.' },
     { img: 'dawn', bg: 'dawn', music: 'dawn', cam: RISE, text: 'E l\'alba torna. Bellissima. Calda. Pagata.' },
-    { bg: 'dawn', cam: [[.5, .45, 1.1], [.5, .35, 1.3]], fx: 'petals', text: 'Ogni mattina, da allora, c\'è una piccola nube rosa che arriva prima del sole. Mira la saluta sempre.' },
+    { bg: 'dawn', cam: [[.5, .45, 1.1], [.5, .35, 1.3]], fx: 'petals', text: 'Ogni mattina, da allora, c\'è una piccola nube rosa che arriva prima del sole. Tu la saluti sempre.' },
   ]);
   C('end_ronin_cartografa', [
     { img: 'akatsuki', bg: 'akatsuki', music: 'dawn', cam: PAN_R, fx: 'petals', text: 'L\'alba torna solo a metà: un chiarore lungo, sospeso, che non diventa mai giorno pieno.' },
-    { bg: 'akatsuki', cam: [[.5, .6, 1.3], [.5, .55, 1.1]], actors: [PARTY(['mira', 'kai'], [.3, .82], [.55, .82])], text: 'Ma ad Akatsuki due persone ricostruiscono una casa con le finestre a Est. Lui pianta ciliegi. Lei disegna la strada per tornarci.' },
+    { bg: 'akatsuki', cam: [[.5, .6, 1.3], [.5, .55, 1.1]], actors: [PARTY(['mira', 'kai'], [.3, .82], [.55, .82])], text: 'Ma ad Akatsuki, tu e Kai ricostruite una casa con le finestre a Est. Lui pianta ciliegi. Tu disegni la strada per tornarci.' },
     { img: 'dawn', bg: 'dawn', cam: PUSH, text: 'Non è la fine del mondo che sognavano. È l\'inizio di un altro.' },
   ]);
   C('end_corona_ferro', [
@@ -99,8 +99,8 @@
     { bg: 'flagship', cam: PUSH, actors: [FOE('boss_admiral', '#c9a24a', [.5, .55], 1.1)], text: 'Malachar ha mantenuto la parola. È proprio questo il problema.' },
   ]);
   C('end_regina_notte', [
-    { img: 'throne', bg: 'hollow_throne', music: 'boss', cam: PUSH, fx: 'redflash', text: 'Mira apre le mani, e l\'Aurora non la attraversa. Entra in lei.' },
-    { img: 'aurora', bg: 'dreamscape', cam: PULL, text: 'Il sole sorge quando lei decide. Dove lei decide. Per chi lo merita.' },
+    { img: 'throne', bg: 'hollow_throne', music: 'boss', cam: PUSH, fx: 'redflash', text: 'Apri le mani, e l\'Aurora non ti attraversa. Entra in te.' },
+    { img: 'aurora', bg: 'dreamscape', cam: PULL, text: 'Il sole sorge quando decidi tu. Dove decidi tu. Per chi lo merita.' },
     { bg: 'hollow_throne', cam: [[.5, .45, 1.1], [.5, .4, 1.4]], actors: [PARTY(['mira'], [.5, .8], [.5, .8], 1, 1.3)], text: 'Il trono non è più vuoto.' },
   ]);
   C('end_tradimento', [

@@ -33,11 +33,11 @@ G.chapter({
     prigioniero: { name:'Accendilampade', base:'villager', color:'#f0b85a' },
   },
   enemies: {
-    c5_penitente: { name:'Penitente Velato', lv:11, role:'brute', look:'cultist', color:'#4b3b6e', skills:['heavy','strike','guard'] },
-    c5_salmista: { name:'Salmista del Silenzio', lv:11, role:'caster', look:'cultist', color:'#8e7cc3', skills:['drain','stun','heal'] },
-    c5_spettro: { name:'Eco Spettrale', lv:11, role:'fast', look:'wraith', color:'#b7a6e0', skills:['drain','multi','poison'] },
-    c5_gargoyle: { name:'Doccione di Vetro', lv:12, role:'tank', look:'golem', color:'#3a3350', skills:['guard','heavy','charge'] },
-    c5_scheggia: { name:'Scheggia del Rosone', lv:11, role:'fast', look:'drone', color:'#9d7bd8', skills:['multi','strike'] },
+    c5_penitente: { name:'Penitente Velato', lv:11, role:'brute', look:'cultist', skin:'penitente', color:'#4b3b6e', skills:['heavy','strike','guard'] },
+    c5_salmista: { name:'Salmista del Silenzio', lv:11, role:'caster', look:'cultist', skin:'salmista', color:'#8e7cc3', skills:['drain','stun','heal'] },
+    c5_spettro: { name:'Eco Spettrale', lv:11, role:'fast', look:'wraith', skin:'echo', color:'#b7a6e0', skills:['drain','multi','poison'] },
+    c5_gargoyle: { name:'Doccione di Vetro', lv:12, role:'tank', look:'golem', skin:'gargoyle', color:'#3a3350', skills:['guard','heavy','charge'] },
+    c5_scheggia: { name:'Scheggia del Rosone', lv:11, role:'fast', look:'drone', skin:'shard', color:'#9d7bd8', skills:['multi','strike'] },
     c5_vedova: { name:'La Vedova di Vetro', lv:12, role:'boss', look:'boss_glass', color:'#5b3f8c', skills:['sweep','drain','stun','heal'] },
   },
   battles: {
@@ -60,7 +60,6 @@ G.chapter({
   scenes: {
     c5_intro: [
       {bg:'skyship_cabin'}, {music:'sad'}, {fx:'fadein'},
-      {title:'Capitolo 5', sub:'La Cattedrale del Coro Silente'},
       "Due notti dopo il Mercato. Nessuno, sulla Libellula, ha dormito davvero. Il letto di Nuvola, una cesta con dentro tre cuscini e un calzino di Kai, è rimasto vuoto.",
       "Sei china sul tavolo delle carte. Disegni da ore. La stessa linea, ancora e ancora: la rotta delle navi nere.",
       "@otto:sad Mira. Hai consumato tre matite. La quarta mi sta guardando con terrore.",
@@ -125,7 +124,7 @@ G.chapter({
           {set:{c5_travestiti:true}},
         ]},
       ]},
-      "Ognuno indossa la tunica viola, il cappuccio, la maschera di vetro opaco. Bram ha bisogno di tre tuniche cucite insieme. Sembra una tenda molto devota.",
+      "Ognuno indossa la tunica viola, il cappuccio, la maschera di vetro nero opaco. Bram ha bisogno di tre tuniche cucite insieme. Sembra una tenda molto devota.",
       {if:"has('bram')", then:[
         "@bram Non ho mai indossato un vestito. Mi sento... ridicolo. È una sensazione nuova. La aggiungerò alla collezione.",
       ]},

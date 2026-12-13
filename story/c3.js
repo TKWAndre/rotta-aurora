@@ -32,14 +32,14 @@ G.chapter({
     recluta: { name:'Recluta Lino', base:'soldier', color:'#a3b0c2' },
   },
   enemies: {
-    c3_muschio: { name:'Guardiano di Muschio', lv:7, role:'tank', look:'golem', color:'#6fae6a', skills:['strike','guard','heavy'] },
+    c3_muschio: { name:'Guardiano di Muschio', lv:7, role:'tank', look:'golem', skin:'moss', color:'#6fae6a', skills:['strike','guard','heavy'] },
     c3_falena: { name:'Falena d\'Ombra', lv:6, role:'fast', look:'moth', color:'#7d6bb5', skills:['strike','poison','multi'] },
     c3_spettro: { name:'Spettro di Nebbia', lv:7, role:'caster', look:'wraith', color:'#bcd4e6', skills:['drain','stun'] },
-    c3_esploratore: { name:'Esploratore Svuotato', lv:7, role:'brute', look:'soldier', color:'#4a4458', skills:['strike','heavy','multi'] },
-    c3_cecchino: { name:'Tiratore Svuotato', lv:7, role:'fast', look:'soldier', color:'#5b5070', skills:['strike','multi','stun'] },
-    c3_sentinella: { name:'Sentinella dell\'Archivio', lv:8, role:'brute', look:'golem', color:'#5a8fa8', skills:['heavy','stun','guard'] },
-    c3_fame: { name:'Fame Minore', lv:7, role:'caster', look:'wraith', color:'#2b2440', skills:['drain','poison','sweep'] },
-    c3_divorato: { name:'Ulmo il Divorato', lv:8, role:'boss', look:'golem', color:'#3a2f55', skills:['heavy','drain','sweep','charge'] },
+    c3_esploratore: { name:'Esploratore Svuotato', lv:7, role:'brute', look:'soldier', skin:'svuotato', color:'#4a4458', skills:['strike','heavy','multi'] },
+    c3_cecchino: { name:'Tiratore Svuotato', lv:7, role:'fast', look:'soldier', skin:'tiratore', color:'#5b5070', skills:['strike','multi','stun'] },
+    c3_sentinella: { name:'Sentinella dell\'Archivio', lv:8, role:'brute', look:'golem', skin:'archive', color:'#5a8fa8', skills:['heavy','stun','guard'] },
+    c3_fame: { name:'Fame Minore', lv:7, role:'caster', look:'wraith', skin:'hunger', color:'#2b2440', skills:['drain','poison','sweep'] },
+    c3_divorato: { name:'Ulmo il Divorato', lv:8, role:'boss', look:'golem', skin:'ulmo', color:'#3a2f55', skills:['heavy','drain','sweep','charge'] },
   },
   battles: {
     c3_patrol: { enemies:['c3_muschio','c3_falena','c3_falena'], bg:'garden_ruins' },
@@ -61,7 +61,6 @@ G.chapter({
     // ───────────────────────── INTRO
     c3_intro: [
       {bg:'sky_open'}, {music:null}, {sfx:'wind'},
-      {title:'Capitolo 3', sub:'Il Giardino Sommerso dei Giganti'},
       {music:'garden'},
       "Tre giorni di volo. Tre giorni di nubi bianche, dense, che si richiudono dietro la Libellula come acqua dietro una barca.",
       {bg:'skyship_deck'},

@@ -30,6 +30,13 @@ Se si usa ancora la vecchia cartella, `tools/publish.sh` ora fa prima `git pull`
 così non va in conflitto con le modifiche fatte su GitHub; ma le modifiche ai documenti e agli strumenti
 fatte qui non arrivano da sole sull'SSD.
 
+Aspetto dei nemici (13 dicembre): ogni nemico in `story/cN.js` ha `skin`, il disegno pixel di `js/bestiary.js`
+(le fazioni umane usano `charSprite` con colori propri, le creature hanno un disegno a mano). `look` resta per
+il disegno vettoriale di riserva. Per un nemico nuovo: riusare la skin della sua fazione o aggiungerne una in
+`bestiary.js`; `tools/validate.js` segnala le skin che non esistono. Volti dei ritratti: sesso ed età di ogni
+personaggio stanno nella tabella `WHO` di `js/art.js`; i secondari prendono pelle, capelli e acconciatura da
+`hashOf(id)`. La musica è composta in `compose()` di `js/audio.js` (32 battute A A B C).
+
 ## 3. Come scrivere o modificare una scena
 
 Il formato completo è in `SPEC.md`: struttura di un capitolo, tutti i passi di una scena, le espressioni

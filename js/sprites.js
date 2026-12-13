@@ -59,7 +59,9 @@
   // ======================= PERSONAGGI (32x42, piedi in 16,40) =======================
   function charSprite(key, L, dir, fr) {
     const k = key + '|' + dir + '|' + fr; if (SPR[k]) return SPR[k];
-    const S = canvas(32, 42, 16, 40), { px, rect, ball } = S;
+    // dir 3 = profilo verso sinistra: si disegna come il 2 e poi si specchia, ma senza i segni di un solo lato (cicatrice di Kai)
+    const far = dir === 3; if (far) dir = 2;
+    const S = canvas(32, 46, 16, 44), { px, rect, ball } = S;
     const step = [0, 1, 0, -1][fr % 4], bob = fr % 2 ? -1 : 0;
     if (L.robot) return SPR[k] = outline2(robot(S, L, dir, step, bob).c);
     if (L.cloud) return SPR[k] = outline2(cloud(S, L, dir, fr).c, [70, 100, 170]);
@@ -126,9 +128,12 @@
       const eye = (x) => { if (has('voideyes')) { for (let yy = 0; yy < 3; yy++) { px(x, ey + yy, '#07040b'); px(x + 1, ey + yy, '#07040b'); } px(x + 1, ey + 1, '#2a1640'); return; } if (L.old) { px(x, ey + 1, SK[0]); px(x + 1, ey + 1, SK[0]); return; } px(x, ey, '#1a1020'); px(x + 1, ey, '#1a1020'); px(x, ey + 1, L.eye); px(x + 1, ey + 1, '#1a1020'); px(x, ey + 2, ramp(L.eye)[1]); px(x + 1, ey + 2, ramp(L.eye)[3]); if (!has('deadeyes')) px(x, ey + 1, '#ffffff'); };
       eye(-4); eye(2);
       px(-5, ey + 3, '#f08a8a'); px(4, ey + 3, '#f08a8a'); px(-1, ey + 4, SK[1]); px(0, ey + 4, SK[1]);
+      // lei: ciglia agli angoli e labbra rosate; lui (adulto): sopracciglia spesse
+      if (!has('voideyes') && !L.old) { if (L.sex === 'f') { px(-5, ey, '#1a1020'); px(4, ey, '#1a1020'); px(-1, ey + 4, '#d0607a'); px(0, ey + 4, '#c05068'); } else if (L.age !== 'child') { [-4, -3, 2, 3].forEach(x => px(x, ey - 1, HR[1])); } }
     } else if (dir === 2) {
       const ey = hc + 1; if (L.old) { px(3, ey + 1, SK[0]); px(4, ey + 1, SK[0]); } else { px(3, ey, '#1a1020'); px(4, ey, '#1a1020'); px(3, ey + 1, '#ffffff'); px(4, ey + 1, L.eye); px(4, ey + 2, ramp(L.eye)[1]); }
       px(6, ey + 2, SK[3]); px(6, ey + 3, SK[2]); px(2, ey + 3, '#f08a8a'); px(-2, hc + 1, SK[1]); px(-2, hc + 2, SK[1]);
+      if (!L.old) { if (L.sex === 'f') { px(5, ey, '#1a1020'); px(5, ey + 4, '#d0607a'); } else if (L.age !== 'child') { px(3, ey - 1, HR[1]); px(4, ey - 1, HR[1]); } }
     }
     // accessori della testa
     const fx = dir === 0 ? -5 : 1, fw = dir === 0 ? 11 : 6;
@@ -137,8 +142,10 @@
     if (has('helmet')) for (let y = -ry - 1; y < -1; y++) for (let x = -rx - 1; x <= rx + 1; x++) { const nx = x / (rx + 1.5), ny = y / (ry + 1); if (nx * nx + ny * ny <= 1) px(Math.round(x), Math.round(hc + y), tone(ramp('#7c7c8c'), .65 - nx * .3 - ny * .2, x, y)); }
     if (has('visor') && dir !== 1) for (let x = fx; x < fx + fw; x++) { px(x, hc + 1, '#a8e8ff'); px(x, hc + 2, '#4aa8e0'); }
     if (has('hood')) { for (let y = -ry - 2; y <= ry + 3; y++) for (let x = -rx - 2; x <= rx + 2; x++) { const nx = x / (rx + 2), ny = y / (ry + 2); const inside = nx * nx + ny * ny <= 1, face = dir !== 1 && Math.abs(x - (dir === 2 ? 2 : 0)) < (dir === 2 ? 4 : 5) && y > -3 && y < 6; if (inside && !face) px(Math.round(x), Math.round(hc + y), tone(CL, .6 - nx * .3 - ny * .2, x, y)); } }
-    if (has('mask') && dir !== 1) for (let y = 0; y < 5; y++) for (let x = fx; x < fx + fw - (dir === 2 ? 0 : 1); x++) px(x, hc - 1 + y, tone(ramp('#ece4f2'), .7 - y * .08, x, y));
-    if (has('mask') && dir === 0) { px(-3, hc + 1, L.cloth2); px(2, hc + 1, L.cloth2); }
+    // maschera del Coro: vetro nero opaco, con un riflesso obliquo e due fessure accese
+    if (has('mask') && dir !== 1) { const MK = ramp('#2a2234'); for (let y = 0; y < 6; y++) for (let x = fx; x < fx + fw - (dir === 2 ? 0 : 1); x++) px(x, hc - 2 + y, (x - fx) - y === 1 || (x - fx) - y === 2 ? MK[3] : tone(MK, .55 - y * .07 - (x - fx) / fw * .2, x, y)); }
+    if (has('mask') && dir === 0) { px(-3, hc + 1, L.cloth2); px(-4, hc + 1, ramp(L.cloth2)[1]); px(2, hc + 1, L.cloth2); px(3, hc + 1, ramp(L.cloth2)[1]); }
+    if (has('mask') && dir === 2) px(4, hc + 1, L.cloth2);
     if (has('veil')) for (let y = -ry - 1; y <= ry + 8; y++) for (let x = -rx - 1; x <= rx + 1; x++) { const nx = x / (rx + 1), side = Math.abs(nx) > .55 || y < -3 || dir === 1; if (side && (y < 0 ? nx * nx + (y / (ry + 1)) ** 2 <= 1 : Math.abs(nx) <= 1)) px(Math.round(x), Math.round(hc + y), tone(ramp('#1e1026'), .5 - nx * .3, x, y)); }
     if (has('hat')) { for (let x = -rx - 3; x <= rx + 3; x++) { px(Math.round(x), hc - 4, C2[1]); px(Math.round(x), hc - 3, C2[0]); } for (let y = -10; y < -4; y++) for (let x = -5; x <= 5; x++) px(x, hc + y, tone(C2, .65 - x / 12 - (y === -6 ? .3 : 0), x, y)); }
     if (has('cap')) { for (let y = -ry - 1; y < -2; y++) for (let x = -rx; x <= rx; x++) { const nx = x / (rx + .5), ny = y / (ry + 1); if (nx * nx + ny * ny <= 1) px(Math.round(x), Math.round(hc + y), tone(C2, .65 - nx * .3, x, y)); } if (dir === 0) for (let x = -5; x <= 5; x++) px(x, hc - 2, C2[0]); if (dir === 2) for (let x = 3; x <= 8; x++) px(x, hc - 2, C2[1]); }
@@ -148,7 +155,7 @@
     if (has('monocle') && dir === 0) { px(2, hc, '#e0b84a'); px(4, hc, '#e0b84a'); px(4, hc + 2, '#e0b84a'); px(5, hc + 3, '#e0b84a'); px(5, hc + 5, '#e0b84a'); }
     if (has('glasses') && dir === 0) { [-4, 2].forEach(x => { px(x - 1, hc + 1, '#c9a24a'); px(x + 2, hc + 1, '#c9a24a'); px(x, hc, '#c9a24a'); px(x + 1, hc, '#c9a24a'); }); px(0, hc + 1, '#c9a24a'); }
     if (has('shards')) { px(bx - 3, bT + 2, L.cloth2); px(bx + bw + 2, bT + 5, L.cloth2); px(bx - 2, bT + 7, '#ffffff'); }
-    extras(S, L, has, { dir, hc, rx, ry, bT, bx, bw, belt, step, SK, HR, CL, C2 });
+    extras(S, L, has, { dir, far, hc, rx, ry, bT, bx, bw, belt, step, SK, HR, CL, C2 });
     const out = outline2(S.c);
     if (has('ghost')) { const g = out.getContext('2d'); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(170,205,255,.4)'; g.fillRect(0, 0, out.width, out.height); g.globalCompositeOperation = 'destination-in'; g.fillStyle = 'rgba(0,0,0,.62)'; g.fillRect(0, 0, out.width, out.height); g.globalCompositeOperation = 'source-over'; }
     return SPR[k] = out;
@@ -190,7 +197,8 @@
     if (has('grease') && !back) { px(front ? -5 : 4, hc + 2, '#3a2e28'); px(front ? -4 : 5, hc + 3, '#4a3c34'); px(front ? -5 : 4, hc + 3, '#55463c'); }
     if (has('freckles') && front) { [[-5, 2], [-4, 3], [4, 2], [5, 3]].forEach(([x, y]) => px(x, hc + y, SK[0])); }
     if (has('mole') && !back) px(front ? 2 : 4, hc + 5, '#3a1e24');
-    if (has('neckscar') && !back) { if (front) { px(4, hc + 5, SCAR); px(5, hc + 4, SCAR2); } else { px(-1, hc + 5, SCAR); px(0, hc + 4, SCAR2); } }
+    // cicatrice sottile sul lato sinistro del collo (a destra per chi guarda): un collo di pelle aperto dal kimono, con un taglio obliquo
+    if (has('neckscar') && !back && !o.far) { if (front) { px(1, bT, SK[2]); px(2, bT, SK[2]); px(1, bT + 1, SK[1]); px(2, hc + 6, SCAR2); px(2, bT, SCAR); px(1, bT + 1, SCAR2); } else { px(-1, bT, SK[2]); px(0, bT, SK[2]); px(0, hc + 6, SCAR2); px(-1, bT, SCAR); } }
     if (has('browscar') && !back) { const x = front ? 3 : 4; px(x, hc - 2, SCAR); px(x, hc - 1, SCAR2); px(x + 1, hc + 3, SCAR); }
     if (has('hookscar') && !back) { const pts = front ? [[-4, -5], [-5, -4], [-5, -3], [-4, -2], [-3, -2]] : [[1, -5], [0, -4], [0, -3], [1, -2], [2, -2]]; pts.forEach(([x, y], i) => px(x, hc + y, i % 2 ? SCAR2 : SCAR)); }
     if (has('glasseye') && !back) { const x = front ? 2 : 3; px(x, hc + 1, '#9affb0'); px(x + 1, hc + 1, '#3ad06a'); px(x, hc + 2, '#2aa050'); px(x + 1, hc + 2, '#7fff9a'); }
@@ -224,6 +232,20 @@
     if (has('apron') && !back) for (let y = bT + 2; y < belt + 4; y++) for (let x = -3; x <= 2; x++) px(x, y, tone(ramp('#6a4a2a'), .62 - (x + 3) / 6 * .35, x, y));
     if (has('bandarm')) for (let y = 3; y < 7; y++) px(dir === 2 ? -1 + step : bx - 2, bT + y + (dir === 2 ? 0 : step), y % 2 ? '#f0ece4' : '#d4ccc0');
     if (has('wrench') && !back) { const x = dir === 2 ? 3 : bx + bw + 1, y0 = bT + 6 + (dir === 2 ? 0 : -step); for (let y = 0; y < 8; y++) px(x, y0 + y, y < 3 ? '#c03a3a' : '#9aa0a8'); px(x - 1, y0 + 8, '#bcc2ca'); px(x + 1, y0 + 8, '#bcc2ca'); px(x - 1, y0 + 9, '#7a8088'); px(x + 1, y0 + 9, '#7a8088'); }
+    // equipaggiamento dei nemici (vista frontale): armi in mano destra, copricapi di fazione
+    const hx = bx + bw + 1, hy = bT + 9 - (dir === 2 ? 0 : step); // mano destra (a destra per chi guarda)
+    if (has('rifle') && !back) { for (let y = -9; y < 3; y++) px(hx, bT + y, y < -6 ? '#c8ccd8' : y < 1 ? '#5a5e6a' : '#6a4a2a'); px(hx + 1, bT - 1, '#3a3e48'); for (let y = 3; y < 9; y++) px(hx, bT + y, '#7a5a32'); px(hx - 1, bT + 7, '#7a5a32'); }
+    if (has('spear') && !back) { for (let y = hc - 12; y < 0; y++) px(hx, y, y % 4 ? '#6a4a2a' : '#5a3a1e'); px(hx, hc - 15, '#ffffff'); px(hx, hc - 14, '#d8dce6'); px(hx - 1, hc - 13, '#aab0bc'); px(hx, hc - 13, '#d8dce6'); px(hx + 1, hc - 13, '#8a909c'); px(hx - 1, hc - 12, L.cloth2); px(hx + 1, hc - 12, L.cloth2); }
+    if (has('katana') && !back) { for (let i = 0; i < 11; i++) px(hx + (i >> 1), hy - 2 - i, i === 10 ? '#ffffff' : i % 3 ? '#e4e8f0' : '#b8c0cc'); px(hx - 1, hy - 1, '#c9a24a'); px(hx + 1, hy - 1, '#c9a24a'); px(hx, hy, '#2a1a1a'); px(hx, hy + 1, '#2a1a1a'); }
+    if (has('cutlass') && !back) { [[0, 0], [1, -1], [1, -2], [2, -3], [2, -4], [3, -5], [3, -6], [3, -7]].forEach(([x, y], i) => px(hx + x, hy - 1 + y, i > 5 ? '#ffffff' : '#c8d0dc')); px(hx - 1, hy, '#c9a24a'); px(hx, hy, '#c9a24a'); px(hx + 1, hy, '#c9a24a'); }
+    if (has('dagger') && !back) { px(hx, hy - 1, '#d8dce6'); px(hx, hy - 2, '#d8dce6'); px(hx, hy - 3, '#ffffff'); px(hx - 1, hy, '#8a6a3a'); px(hx + 1, hy, '#8a6a3a'); }
+    if (has('bell') && !back) { const B = ramp('#c08a3a'), x = bx - 3, y = hy + 1; px(x, y - 1, '#5a4030'); for (let yy = 0; yy < 4; yy++) for (let xx = -1 - (yy >> 1); xx <= 1 + (yy >> 1); xx++) px(x + xx, y + yy, B[xx < 0 ? 4 : xx > 0 ? 1 : 3]); px(x, y + 4, B[0]); }
+    if (has('book') && !back) { rect(-4, bT + 3, 8, 5, '#3a1a4a'); rect(-3, bT + 3, 3, 4, '#ece4d0'); rect(0, bT + 3, 3, 4, '#d8d0bc'); px(-2, bT + 4, '#8a7a9a'); px(1, bT + 4, '#8a7a9a'); px(-2, bT + 5, '#8a7a9a'); px(1, bT + 5, '#8a7a9a'); }
+    if (has('chains')) { for (let i = 0; i < bw + 2; i++) px(bx - 1 + i, bT + 2 + (i >> 1), i % 2 ? '#8a8e98' : '#c8ccd4'); for (let y = 0; y < 5; y++) { px(bx - 2, bT + 10 + y, y % 2 ? '#8a8e98' : '#c8ccd4'); px(bx + bw + 1, bT + 10 + y, y % 2 ? '#c8ccd4' : '#8a8e98'); } }
+    if (has('jingasa')) { const J = ramp(L.hatc || '#2a2228'); for (let r = 0; r < 4; r++) { const half = Math.round(rx) + 4 - r * 3; for (let x = -half; x <= half; x++) px(x, hc - 3 - r, tone(J, .7 - x / (half * 3) - r * .02, x, r)); } px(0, hc - 7, '#e8c25a'); }
+    if (has('shako')) { const K = ramp('#1e2634'); for (let y = -11; y < -3; y++) for (let x = -5; x <= 5; x++) px(x, hc + y, tone(K, .6 - x / 14, x, y)); for (let x = -6; x <= 6; x++) px(x, hc - 3, '#121822'); if (front) { px(0, hc - 8, L.cloth2); px(-1, hc - 7, L.cloth2); px(0, hc - 7, '#ffffff'); px(1, hc - 7, L.cloth2); px(0, hc - 6, L.cloth2); for (let x = -2; x <= 2; x++) px(x, hc - 11, '#c9a24a'); } }
+    if (has('bandana')) { const D = ramp(L.cloth2); for (let y = -ry - 1; y < -2; y++) for (let x = -rx - 1; x <= rx + 1; x++) { const nx = x / (rx + 1.4), ny = y / (ry + 1); if (nx * nx + ny * ny <= 1) px(Math.round(x), Math.round(hc + y), tone(D, .65 - nx * .3, x, y)); } px(-8, hc - 2, D[2]); px(-9, hc - 1, D[1]); px(-9, hc, D[2]); }
+    if (has('sailorcap')) { for (let x = -6; x <= 6; x++) { px(x, hc - 5, '#e8ecf2'); px(x, hc - 4, x % 3 ? '#d0d6e0' : '#b8c0cc'); } for (let x = -4; x <= 4; x++) px(x, hc - 6, '#f4f6fa'); for (let x = -7; x <= 7; x++) px(x, hc - 3, '#1a2234'); }
     if (has('umbrella') && !back) { const x = dir === 2 ? -6 : bx + bw + 2; for (let y = -15; y < -1; y++) px(x, y, y < -11 ? '#3a2a4a' : '#2a2030'); px(x - 1, -10, '#4a3a5a'); px(x + 1, -10, '#4a3a5a'); px(x - 1, -8, '#3a2a4a'); px(x + 1, -8, '#3a2a4a'); px(x + 1, -16, '#c9a24a'); px(x + 2, -15, '#c9a24a'); }
   }
   // Bullone: cane di latta grande come un vitello, caldaie e tubi, teiera per testa, occhi a lampadina, coda a molla
@@ -269,15 +291,25 @@
     return S;
   }
 
+  // altezza in pixel d'arte dal suolo alla cima dello sprite (per mettere il nome sopra la testa)
+  const TALL = {};
+  function enemyTall(look, col) {
+    const k = look + '|' + col; if (TALL[k]) return TALL[k];
+    const c = enemySprite(look, col, 0), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let top = 0;
+    for (let i = 3; i < d.length; i += 4) if (d[i] > 40) { top = Math.floor((i >> 2) / c.width); break; }
+    return TALL[k] = c.height - 2 - top;
+  }
   // ======================= NEMICI =======================
   function enemySprite(look, col, fr) {
     const k = 'en|' + look + '|' + col + '|' + fr; if (SPR[k]) return SPR[k];
+    // bestiario: aspetto proprio per ogni nemico (js/bestiary.js), prima delle famiglie generiche qui sotto
+    const own = PIX.BEST && PIX.BEST[look]; if (own) return SPR[k] = own(col, fr);
     // i boss e i nemici con un nome hanno l'aspetto del loro personaggio (anche nella variante del capitolo)
     const who = look[0] === '@' ? look.slice(1) : { boss_admiral: 'malachar', boss_shogun: 'raiden', boss_glass: 'vedova' }[look];
     if (who) { const L = ART.look(who); return charSprite('en_' + L._k, L, 0, fr); }
     const human = { soldier: 'soldier', cultist: 'monk', samurai: 'samurai' }[look];
     if (human) { const L = Object.assign({}, ART.LOOK[human], { cloth2: col }); return SPR[k] = charSprite('en_' + look + col, L, 0, fr); }
-    const S = canvas(34, 42, 17, 40), { px, rect, ball, box, cyl } = S, C = ramp(col), M = ramp('#5a5f6c'), bob = fr % 2;
+    const S = canvas(34, 46, 17, 44), { px, rect, ball, box, cyl } = S, C = ramp(col), M = ramp('#5a5f6c'), bob = fr % 2;
     switch (look) {
       case 'drone': { const y = -20 - bob; ball(0, y, 8, 5, M, .9); ball(0, y + 1, 3, 2, C, 1); px(-1, y, '#ffffff'); for (let x = -12; x <= 12; x++) if (Math.abs(x) > 5) px(x, y - 5, (x + fr) % 3 ? '#c8ccd8' : '#7a7e8a'); rect(-6, y - 4, 1, 2, M[1]); rect(5, y - 4, 1, 2, M[1]); for (let i = 0; i < 3; i++) px(-1 + i, y + 6 + (i === 1 ? 1 : 0), C[3]); break; }
       case 'mech': case 'boss_crane': { box(-9, -30, 18, 16, 3, M); rect(-5, -24, 10, 4, C[1]); for (let x = -4; x < 4; x++) px(x, -23, C[x === -4 ? 4 : 3]); [[-7, 0], [3, 0]].forEach(([x]) => box(x, -12, 5, 8, 1, ramp('#3a3e48'))); [[-13, bob], [10, -bob]].forEach(([x, s]) => cyl(x + 1, -28 + s, 2, 12, M, false)); break; }
@@ -285,14 +317,14 @@
       case 'wraith': { for (let y = -30; y < -1; y++) { const w = 6.5 - Math.abs(y + 18) * .16 + (y > -9 ? Math.sin(y * .9 + fr) * 1.2 : 0); for (let x = -Math.round(w); x <= Math.round(w); x++) px(x, y - bob, tone(C, .7 - x / (w * 2.2) - (y + 30) / 70, x, y)); } ball(-3, -25 - bob, 1.3, 1.6, ramp('#ffffff'), 1); ball(3, -25 - bob, 1.3, 1.6, ramp('#ffffff'), 1); break; }
       case 'boss_king': { // il Re Vuoto: un manto di tenebra pieno di volti, con una corona spezzata
         const D = ramp('#2c1a44'), G = ramp('#c9a24a');
-        for (let y = -30; y < 0; y++) { const w = 4.5 + (y + 30) * .36 + (y > -6 ? Math.sin(y * 1.3 + fr) * 1.1 : 0); for (let x = -Math.round(w); x <= Math.round(w); x++) px(x, y - (y < -8 ? bob : 0), tone(D, .72 - x / (w * 2.4) - (y + 30) / 75, x, y)); }
+        for (let y = -1; y >= -30; y--) { const w = 4.5 + (y + 30) * .36 + (y > -6 ? Math.sin(y * 1.3 + fr) * 1.1 : 0), o = y < -8 ? bob : 0; for (let x = -Math.round(w); x <= Math.round(w); x++) { const c = tone(D, .72 - x / (w * 2.4) - (y + 30) / 75, x, y); px(x, y - o, c); if (o) px(x, y - o + 1, c); } } // dal basso in alto: la parte alta che si solleva non lascia una crepa vuota
         [[-6, -16], [4, -12], [-2, -7], [7, -20], [-8, -5], [2, -22]].forEach(([x, y], i) => { if ((i + fr) % 3) { const yy = y - (y < -8 ? bob : 0); px(x, yy, '#b9a8d8'); px(x + 2, yy, '#b9a8d8'); px(x + 1, yy + 2, '#6a5888'); } });
         ball(0, -29 - bob, 4, 4, D, 1); px(-2, -29 - bob, '#f0dcff'); px(2, -29 - bob, '#f0dcff');
         rect(-4, -34 - bob, 9, 2, G[2]); px(-4, -36 - bob, G[3]); px(-4, -35 - bob, G[3]); px(0, -37 - bob, G[4]); px(0, -36 - bob, G[3]); px(0, -35 - bob, G[3]); px(4, -35 - bob, G[2]); px(3, -34 - bob, D[1]);
         break; }
       case 'boss_hunger': { // seconda fase: la corona in pezzi che galleggiano, il manto più largo e pieno di bocche
         const D = ramp('#3a1450'), G = ramp('#c9a24a');
-        for (let y = -30; y < 0; y++) { const w = 5.5 + (y + 30) * .37 + Math.sin(y * 1.1 + fr * 1.7) * 1; for (let x = -Math.round(w); x <= Math.round(w); x++) px(x, y - (y < -8 ? bob : 0), tone(D, .7 - x / (w * 2.4) - (y + 30) / 70, x, y)); }
+        for (let y = -1; y >= -30; y--) { const w = 5.5 + (y + 30) * .37 + Math.sin(y * 1.1 + fr * 1.7) * 1, o = y < -8 ? bob : 0; for (let x = -Math.round(w); x <= Math.round(w); x++) { const c = tone(D, .7 - x / (w * 2.4) - (y + 30) / 70, x, y); px(x, y - o, c); if (o) px(x, y - o + 1, c); } }
         [[-7, -17], [5, -13], [-2, -8], [8, -21], [-9, -5], [3, -23], [9, -6], [-5, -24]].forEach(([x, y], i) => { const yy = y - (y < -8 ? bob : 0), open = (i + fr) % 2; px(x, yy, '#ff8a9a'); px(x + 2, yy, '#ff8a9a'); rect(x, yy + 2, 3, open ? 2 : 1, '#14040e'); });
         ball(0, -29 - bob, 4, 4, D, 1); px(-2, -29 - bob, '#ff5a6a'); px(2, -29 - bob, '#ff5a6a');
         const f = fr % 2; rect(-7, -36 - bob - f, 3, 1, G[2]); px(-7, -37 - bob - f, G[3]); rect(5, -35 - bob + f, 3, 1, G[2]); px(7, -36 - bob + f, G[3]); px(0, -38 - bob - f, G[4]);
@@ -357,6 +389,17 @@
         break;
       }
       case 'lore': { const St = ramp('#5a5070'); box(-6, -18, 12, 15, 2, St); box(-8, -3, 16, 2, 1, ramp('#3a3448')); const g = fr % 2 ? '#ffffff' : '#d8b0ff'; [[-3, -13, 5], [-3, -10, 3], [-3, -7, 5]].forEach(([x, y, w]) => { for (let i = 0; i < w; i++) px(x + i, y, i % 2 ? '#c08aff' : g); }); ball(0, -20, 1.5, 1.5, ramp('#c08aff'), .9); break; }
+      case 'place': { // cartello di legno a due frecce con una lanterna accesa e una scintilla: «qui c'è qualcosa da vedere»
+        const Wd = ramp('#7a5236');
+        for (let y = -30; y < 0; y++) { px(-1, y, Wd[3]); px(0, y, Wd[2]); px(1, y, Wd[1]); }
+        box(-10, -27, 15, 4, 1, Wd); px(5, -26, Wd[2]); px(6, -25, Wd[2]); px(5, -24, Wd[1]);
+        box(-4, -20, 14, 4, 1, Wd); px(-5, -19, Wd[3]); px(-6, -18, Wd[3]); px(-5, -17, Wd[2]);
+        for (let x = -8; x <= 2; x += 2) px(x, -25, '#3a2414'); for (let x = -2; x <= 8; x += 2) px(x, -18, '#3a2414');
+        px(3, -14, '#3a3446'); rect(2, -13, 3, 4, '#3a3446'); px(3, -12, '#ffd86a'); px(3, -11, '#ffb547');
+        box(-6, -2, 12, 2, 1, ramp('#5a5060'));
+        const g = fr % 2 ? '#ffffff' : '#ffe6a0'; px(0, -36, g); px(-1, -35, g); px(0, -35, '#ffffff'); px(1, -35, g); px(0, -34, g); if (fr % 2) { px(0, -38, g); px(-3, -35, g); px(3, -35, g); px(0, -32, g); }
+        break;
+      }
       case 'camp': {
         const Lg = ramp('#5a3a24'), Sto = ramp('#6a6672');
         [[-9, 0], [8, 0], [-6, 2], [6, 2], [0, 3], [-10, -3], [9, -3]].forEach(([x, y]) => ball(x, y - 2, 2, 1.5, Sto, .9));
@@ -380,5 +423,5 @@
   }
 
   PIX._oldProp = PIX.propSprite;
-  Object.assign(PIX, { charSprite, enemySprite, propSprite, nodeSprite, ramp, outline2 });
+  Object.assign(PIX, { charSprite, enemySprite, propSprite, nodeSprite, ramp, outline2, canvas, tone, enemyTall });
 })();

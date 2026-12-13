@@ -34,11 +34,11 @@ G.chapter({
     bullone: { name:'Bullone', base:'child', color:'#9fd3c7' },
   },
   enemies: {
-    c2_soldato: { name:'Soldato dell\'Armata', lv:4, role:'brute', look:'soldier', color:'#8c95a3', skills:['strike','heavy'] },
-    c2_drone: { name:'Drone Segugio', lv:4, role:'fast', look:'drone', color:'#ff8a5c', skills:['strike','multi'] },
-    c2_sergente: { name:'Sergente Chiodo', lv:5, role:'caster', look:'soldier', color:'#c9b46a', skills:['strike','heal','guard'] },
-    c2_ratto: { name:'Ratto di Ferraglia', lv:3, role:'fast', look:'beast', color:'#a07a5a', skills:['strike','poison'] },
-    c2_rottame: { name:'Rottame Senziente', lv:5, role:'tank', look:'golem', color:'#9a6b3f', skills:['strike','guard','heavy'] },
+    c2_soldato: { name:'Soldato dell\'Armata', lv:4, role:'brute', look:'soldier', skin:'armata', color:'#8c95a3', skills:['strike','heavy'] },
+    c2_drone: { name:'Drone Segugio', lv:4, role:'fast', look:'drone', skin:'drone_hound', color:'#ff8a5c', skills:['strike','multi'] },
+    c2_sergente: { name:'Sergente Chiodo', lv:5, role:'caster', look:'soldier', skin:'sergente', color:'#c9b46a', skills:['strike','heal','guard'] },
+    c2_ratto: { name:'Ratto di Ferraglia', lv:3, role:'fast', look:'beast', skin:'rat', color:'#a07a5a', skills:['strike','poison'] },
+    c2_rottame: { name:'Rottame Senziente', lv:5, role:'tank', look:'golem', skin:'junk', color:'#9a6b3f', skills:['strike','guard','heavy'] },
     c2_campione: { name:'Martello il Campione', lv:6, role:'brute', look:'@martello', color:'#6f7682', skills:['heavy','charge','strike'] },
     c2_grinza: { name:'Capitano Grinza sulla Gru', lv:5, role:'boss', look:'boss_crane', color:'#e0a040', skills:['heavy','sweep','charge','guard'] },
   },
@@ -62,7 +62,6 @@ G.chapter({
     // ───────────────────────── INTRO
     c2_intro: [
       {bg:'sky_open'}, {music:null}, {sfx:'wind'},
-      {title:'Capitolo 2', sub:'Le Officine di Ruggine'},
       {music:'tension'},
       "La notte sul Mare di Nubi non finisce mai. Ma questa notte, in più, puzza di bruciato.",
       {bg:'skyship_deck'}, {sfx:'explosion'}, {fx:'shake'},

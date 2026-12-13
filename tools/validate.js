@@ -7,6 +7,8 @@ const BASES = 'guard soldier monk merchant villager child elder noble samurai'.s
 const MOODS = 'neutral happy sad angry surprised serious hurt'.split(' ');
 const ROLES = 'brute fast caster tank boss'.split(' ');
 const LOOKS = 'drone soldier beast wraith golem cultist samurai mech boss_crane boss_glass boss_admiral boss_shogun boss_king boss_hunger moth spark'.split(' ');
+// aspetti propri del bestiario (js/bestiary.js): letti dal file, così un nome sbagliato si vede subito
+const SKINS = (() => { const src = fs.readFileSync(path.join(__dirname, '..', 'js', 'bestiary.js'), 'utf8'); const out = new Set([...src.matchAll(/BEST\.(\w+) =/g)].map(m => m[1])); const hm = src.match(/const HUMAN = \{([\s\S]*?)\n  \};/); if (hm) [...hm[1].matchAll(/^\s+(\w+): \{/gm)].forEach(m => out.add(m[1])); return out; })();
 const SK = 'strike heavy multi sweep drain poison stun heal guard charge'.split(' ');
 const ITEMS = 'tonico etere fenice bomba te'.split(' ');
 const ALLIES = 'kai otto bram nuvola sable'.split(' ');
@@ -37,6 +39,7 @@ for (const c of chapters) {
   for (const [k, e] of Object.entries(en)) {
     if (!ROLES.includes(e.role)) err(`nemico ${k} role ${e.role}`);
     if (!LOOKS.includes(e.look) && !(e.look[0] === '@' && chapters.some(cc => cc.npcs && cc.npcs[e.look.slice(1)]))) err(`nemico ${k} look ${e.look}`);
+    if (e.skin && !SKINS.has(e.skin)) err(`nemico ${k} skin ${e.skin}`);
     (e.skills || []).forEach(s => SK.includes(s) || err(`nemico ${k} skill ${s}`));
     if (e.phase2) { const p = e.phase2; if (p.look && !LOOKS.includes(p.look)) err(`nemico ${k} phase2 look ${p.look}`); (p.skills || []).forEach(s => SK.includes(s) || err(`nemico ${k} phase2 skill ${s}`)); if (!(p.hp > 0 && p.hp <= 1)) err(`nemico ${k} phase2 hp ${p.hp}`); }
     if (!e.lv) err(`nemico ${k} senza lv`);
