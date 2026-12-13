@@ -61,7 +61,7 @@
     const k = key + '|' + dir + '|' + fr; if (SPR[k]) return SPR[k];
     // dir 3 = profilo verso sinistra: si disegna come il 2 e poi si specchia, ma senza i segni di un solo lato (cicatrice di Kai)
     const far = dir === 3; if (far) dir = 2;
-    const S = canvas(32, 42, 16, 40), { px, rect, ball } = S;
+    const S = canvas(32, 46, 16, 44), { px, rect, ball } = S;
     const step = [0, 1, 0, -1][fr % 4], bob = fr % 2 ? -1 : 0;
     if (L.robot) return SPR[k] = outline2(robot(S, L, dir, step, bob).c);
     if (L.cloud) return SPR[k] = outline2(cloud(S, L, dir, fr).c, [70, 100, 170]);
@@ -309,7 +309,7 @@
     if (who) { const L = ART.look(who); return charSprite('en_' + L._k, L, 0, fr); }
     const human = { soldier: 'soldier', cultist: 'monk', samurai: 'samurai' }[look];
     if (human) { const L = Object.assign({}, ART.LOOK[human], { cloth2: col }); return SPR[k] = charSprite('en_' + look + col, L, 0, fr); }
-    const S = canvas(34, 42, 17, 40), { px, rect, ball, box, cyl } = S, C = ramp(col), M = ramp('#5a5f6c'), bob = fr % 2;
+    const S = canvas(34, 46, 17, 44), { px, rect, ball, box, cyl } = S, C = ramp(col), M = ramp('#5a5f6c'), bob = fr % 2;
     switch (look) {
       case 'drone': { const y = -20 - bob; ball(0, y, 8, 5, M, .9); ball(0, y + 1, 3, 2, C, 1); px(-1, y, '#ffffff'); for (let x = -12; x <= 12; x++) if (Math.abs(x) > 5) px(x, y - 5, (x + fr) % 3 ? '#c8ccd8' : '#7a7e8a'); rect(-6, y - 4, 1, 2, M[1]); rect(5, y - 4, 1, 2, M[1]); for (let i = 0; i < 3; i++) px(-1 + i, y + 6 + (i === 1 ? 1 : 0), C[3]); break; }
       case 'mech': case 'boss_crane': { box(-9, -30, 18, 16, 3, M); rect(-5, -24, 10, 4, C[1]); for (let x = -4; x < 4; x++) px(x, -23, C[x === -4 ? 4 : 3]); [[-7, 0], [3, 0]].forEach(([x]) => box(x, -12, 5, 8, 1, ramp('#3a3e48'))); [[-13, bob], [10, -bob]].forEach(([x, s]) => cyl(x + 1, -28 + s, 2, 12, M, false)); break; }

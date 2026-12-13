@@ -37,7 +37,7 @@
 
   // ---------- creature ----------
   // Segugio a Vapore: cane meccanico con caldaia, comignolo che sbuffa, zampe a pistone, faro per occhio
-  BEST.steamhound = (col, fr) => mk(36, 34, ({ px, rect, ball }) => {
+  BEST.steamhound = (col, fr) => mk(36, 40, ({ px, rect, ball }) => {
     const B = ramp('#9a7a52'), M = ramp('#5e626e'), bob = fr % 2, G = ramp(col);
     [[-10, 0], [-6, 1], [2, 0], [6, 1]].forEach(([x, ph]) => { const up = (fr + ph) % 2; for (let y = -8; y < -1 - up; y++) { px(x, y, M[y < -5 ? 3 : 2]); px(x + 1, y, M[1]); } rect(x - 1, -2 - up, 3, 1, M[0]); });
     ell(-2, -12 - bob, 10, 5, (x, y, nx, ny) => px(x, y, lit(B, nx, ny)(x, y)));
@@ -86,7 +86,7 @@
     [[-3, -11], [3, -12], [9, -11], [-10, -10]].forEach(([x, y]) => px(x, y, '#ff4a5a'));
   });
   // Rottame Senziente: un mucchio di ferraglia che si regge su sé stesso, un faro per occhio
-  BEST.junk = (col, fr) => mk(36, 36, ({ px, rect, ball, cyl }) => {
+  BEST.junk = (col, fr) => mk(36, 40, ({ px, rect, ball, cyl }) => {
     const R = ramp(col), M = ramp('#6a6e78'), bob = fr % 2;
     poly([[-14, -1], [-10, -16], [-3, -26], [5, -25], [11, -15], [14, -1]], (x, y) => px(x, y, tone((x * 7 + y * 3) % 5 === 0 ? M : R, .7 - (y + 26) / 60 - x / 50 - (((x >> 2) + (y >> 2)) & 1 ? .12 : 0), x, y)));
     rect(-8, -18, 6, 4, M[3]); px(-8, -18, M[4]); px(-3, -15, M[0]); rect(2, -10, 7, 3, R[3]); [[-6, -8], [6, -20], [-11, -5], [9, -4]].forEach(([x, y]) => px(x, y, M[4]));
@@ -156,7 +156,7 @@
     [[12, -20 - bob], [13, -14 + bob], [-13, -9 - bob]].forEach(([x, y]) => { px(x, y, M[3]); px(x + 1, y, M[1]); });
   });
   // Custode d'Ossidiana: corpo di schegge di vetro vulcanico, un nucleo viola che pulsa
-  BEST.obsidian = (col, fr) => mk(38, 46, ({ px }) => {
+  BEST.obsidian = (col, fr) => mk(38, 50, ({ px }) => {
     const O = ramp(col), V = ramp('#8a5aff'), bob = fr % 2;
     // prisma: faccia sinistra in luce, destra in ombra, spigolo centrale chiaro
     const prism = (cx, top, bot, w, tip) => { for (let y = top; y <= bot; y++) { const k = (y - top) / Math.max(1, tip), ww = y - top < tip ? Math.round(w * k) : w; for (let x = -ww; x <= ww; x++) px(cx + x, y - bob, x === 0 ? O[4] : x < 0 ? tone(O, .62 + x / (w * 6), x, y) : tone(O, .3 - x / (w * 8), x, y)); } };
@@ -180,7 +180,7 @@
     ball(-12, -14 - bob, 2.6, 2.6, ramp('#2a2a32'), 1); px(-13, -15 - bob, '#8a8a9a'); rect(-11, -19 - bob, 2, 4, I[2]);
   });
   // Relitto Infestato: un pezzo di scafo con l'albero spezzato, oblò accesi di luce fantasma
-  BEST.wreck = (col, fr) => mk(40, 44, ({ px, rect }) => {
+  BEST.wreck = (col, fr) => mk(40, 50, ({ px, rect }) => {
     const W = ramp('#5a4a3a'), G = ramp('#9affd8'), bob = fr % 2;
     poly([[-16, -18], [14, -22], [12, -6], [6, -1], [-12, -1], [-16, -8]], (x, y) => px(x, y - bob, tone(W, .62 - (y + 22) / 50 - x / 60 - ((y + 40) % 4 === 0 ? .25 : 0), x, y)));
     poly([[-15, -18], [14, -22], [14, -20], [-15, -16]], (x, y) => px(x, y - bob, W[3]));
@@ -211,7 +211,7 @@
     for (let i = 0; i < 12; i += 2) px(9 + (i >> 1), y + 4 + i, C[(i + fr) % 4 < 2 ? 4 : 2]);
   });
   // Scheggia del Rosone: un frammento di vetrata che vola, a spicchi colorati, con schegge in orbita
-  BEST.shard = (col, fr) => mk(32, 40, ({ px }) => {
+  BEST.shard = (col, fr) => mk(32, 46, ({ px }) => {
     const GL = [col, '#4ad8ff', '#ffcf6a', '#ff6a9a'], y0 = -22 - (fr % 2) * 2;
     poly([[0, y0 - 13], [9, y0 - 2], [2, y0 + 12], [-8, y0 + 1]], (x, y) => { const lead = ((x - y) % 5 + 5) % 5 === 0 || ((x + y + 40) % 6) === 0; px(x, y, lead ? '#1a1424' : ramp(GL[(((x - y) / 5 | 0) + 40) % 4])[(x + y) & 1 ? 3 : 2]); });
     line(px, 0, y0 - 13, 9, y0 - 2, '#c9a24a'); line(px, -8, y0 + 1, 0, y0 - 13, '#e8c25a');
@@ -219,7 +219,7 @@
     px(-1, y0 - 6, '#ffffff'); px(0, y0 - 7, '#ffffff');
   });
   // Drone Parafulmine: drone con un'antenna da parafulmine e scintille che corrono sulla punta
-  BEST.rod = (col, fr) => mk(34, 44, ({ px, rect, ball }) => {
+  BEST.rod = (col, fr) => mk(34, 50, ({ px, rect, ball }) => {
     const M = ramp('#4a5262'), C = ramp(col), bob = fr % 2, y = -16 - bob;
     for (let x = -13; x <= 13; x++) if (Math.abs(x) > 6) px(x, y - 4, (x + fr) % 3 ? '#c8ccd8' : '#7a7e8a');
     ball(0, y, 8, 5, M, .9); for (let x = -6; x <= 6; x += 3) px(x, y + 2, '#c9a24a'); ball(0, y + 1, 2.4, 2, C, 1); px(-1, y, '#ffffff');
@@ -228,7 +228,7 @@
     if (fr % 2) [[-2, -24], [-3, -26], [-4, -25], [2, -22], [3, -24], [4, -23]].forEach(([x, yy], i) => px(x, y + yy, Y[i % 2])); else [[2, -26], [3, -27], [-2, -21], [-3, -22]].forEach(([x, yy], i) => px(x, y + yy, Y[i % 2]));
   });
   // Lanterna Spia: una lanterna di carta (chōchin) con un occhio solo e la lingua di fuori
-  BEST.lantern = (col, fr) => mk(30, 42, ({ px, rect }) => {
+  BEST.lantern = (col, fr) => mk(30, 46, ({ px, rect }) => {
     const P = ramp(col), bob = fr % 2, cy = -20 - bob * 2;
     line(px, 0, cy - 16, 0, -40, '#2a2028');
     for (let y = -11; y <= 11; y++) { const w = Math.round(Math.sqrt(1 - (y / 12) ** 2) * 9); for (let x = -w; x <= w; x++) { const rib = (y + 12) % 4 === 0; px(x, cy + y, rib ? P[1] : tone(P, .78 - x / 22 - Math.abs(y) / 40, x, y)); } }
