@@ -1043,6 +1043,14 @@ const G = (() => {
     startChapter('c1');
   }
 
+  // avviso discreto: la versione nuova è già scaricata, il tasto salva e ricarica
+  function offerUpdate() {
+    if (R.mode === 'title' || $('upd')) return;
+    if (R.mode === 'battle' || R.mode === 'cine') { setTimeout(offerUpdate, 3000); return; } // mai a metà battaglia o cinematica
+    const d = el('div', '', `<span>Nuova versione pronta</span><button>Aggiorna</button>`); d.id = 'upd'; d.setAttribute('role', 'status');
+    d.querySelector('button').onclick = () => { autosave(); location.reload(); };
+    document.getElementById('app').appendChild(d);
+  }
   function boot() {
     addEventListener('resize', () => setTimeout(resize, 100)); resize();
     AUDIO.setVol(P.set.music, P.set.sfx);
@@ -1054,11 +1062,14 @@ const G = (() => {
       const ask = () => navigator.serviceWorker.ready.then(r => r.active && r.active.postMessage('status'));
       navigator.serviceWorker.register('sw.js').then(reg => { const w = reg.installing; if (w) w.addEventListener('statechange', () => { if (w.state === 'redundant' && !navigator.serviceWorker.controller) { OFF = { err: 1 }; offBadge(); } }); return ask(); }).catch(() => { OFF = { err: 1 }; offBadge(); });
       // aggiornamento: se c'era già una versione, ricarica appena sei al titolo (mai a metà partita)
-      const had = !!navigator.serviceWorker.controller;
+      let had = !!navigator.serviceWorker.controller, going = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
-        ask(); if (!had) return; autosave();
+        ask(); if (!had) { had = true; return; } if (going) return; going = true; autosave();
         const go = () => { if (R.mode === 'title') location.reload(); else setTimeout(go, 3000); }; go();
+        offerUpdate(); // se non sei al titolo: avviso piccolo con il tasto «Aggiorna»
       });
+      const chk = () => { if (navigator.onLine !== false) navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => { }); };
+      addEventListener('online', chk); setInterval(chk, 300000); // al ritorno della rete e ogni 5 minuti
     }
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) { autosave(); return; }
